@@ -184,9 +184,10 @@ function gast(i) {
     + streep('M27 20 Q18 17 12 21 Q9 23 5 20', sjaal, 4.5) + `<circle cx="36" cy="14" r="8" fill="${huid}"/><path d="M27.5 13 Q27 3 37 3.5 Q45 5 44.5 11 Z" fill="${muts}"/><circle cx="31" cy="3.5" r="3.2" fill="#fff"/><rect x="36" y="10.5" width="10" height="6.5" rx="3" fill="#120c38"/><rect x="39" y="12" width="6" height="3.5" rx="1.7" fill="#ffb84d"/>`
     + streep('M29 22 L37 23', sjaal, 5) + fakkel(52, 33, 8) + streep('M33 29 L42 35 L51 32', jas, 6) + `<circle cx="52" cy="31.5" r="3.5" fill="#120c38"/>`;
   const voor = `<path d="M22 60 L17.5 72 H21.5 L26 60 Z M44 60 L48.5 72 H44.5 L40 60 Z" fill="#fff"/>` + streep('M29 42 L25 60', broek, 8.5) + streep('M37 42 L41 60', broek, 8.5) + streep('M24 61 H27 M39 61 H42', '#120c38', 7)
-    + streep('M13 39 L8 62', '#dcd7f7', 2) + streep('M26 28 L14 38', jas, 6.5) + `<circle cx="13.5" cy="38.5" r="3.5" fill="#120c38"/>` + fakkel(54, 34, 6) + streep('M40 28 L53 33', jas, 6.5) + `<circle cx="54" cy="33" r="3.5" fill="#120c38"/>`
+    + `<g class="armen">${streep('M13 39 L8 62', '#dcd7f7', 2)}${streep('M26 28 L14 38', jas, 6.5)}<circle cx="13.5" cy="38.5" r="3.5" fill="#120c38"/>${fakkel(54, 34, 6)}${streep('M40 28 L53 33', jas, 6.5)}<circle cx="54" cy="33" r="3.5" fill="#120c38"/></g>`
+    + `<g class="armen-hoog">${streep('M16 20 L2 1', '#dcd7f7', 2)}${streep('M26 29 L14 13', jas, 6.5)}<circle cx="13" cy="11.5" r="3.5" fill="#120c38"/>${fakkel(54, 10, 10)}${streep('M40 29 L53 12', jas, 6.5)}<circle cx="54" cy="10.5" r="3.5" fill="#120c38"/></g>`
     + streep('M33 40 V30', jas, 18) + streep('M33 27 V46', '#120c38', 1) + `<circle cx="33" cy="14" r="8.5" fill="${huid}"/><path d="M24 13 Q23 3 33 3 Q43 3 42 13 Z" fill="${muts}"/><circle cx="33" cy="2.5" r="3.4" fill="#fff"/>`
-    + `<g class="gezicht"><rect x="25.5" y="10.5" width="15" height="6.5" rx="3" fill="#120c38"/><rect x="27.5" y="12" width="11" height="3.5" rx="1.7" fill="#ffb84d"/>${streep('M31 20 Q33 21.5 35 20', '#7a3b2c', 1.3)}</g>` + streep('M27 23.5 Q33 27 39 23.5', sjaal, 5);
+    + `<g class="gezicht"><rect x="25.5" y="10.5" width="15" height="6.5" rx="3" fill="#120c38"/><rect x="27.5" y="12" width="11" height="3.5" rx="1.7" fill="#ffb84d"/><g class="mond">${streep('M31 20 Q33 21.5 35 20', '#7a3b2c', 1.3)}</g><ellipse class="mond-open" cx="33" cy="20" rx="3" ry="2.6" fill="#7a1f2b"/></g>` + streep('M27 23.5 Q33 27 39 23.5', sjaal, 5);
   // Omhoog scrollen: met de pannenlift terug naar boven
   const lift = `<g class="lift">${streep('M33 -60 V44', '#dcd7f7', 2.2)}<ellipse cx="33" cy="46" rx="9" ry="3.5" fill="#dcd7f7"/><circle cx="33" cy="13" r="8.8" fill="${muts}"/></g>`;
   return `<span class="gloed"></span><svg viewBox="0 0 66 72"><ellipse cx="32" cy="66" rx="24" ry="4" fill="#120c38" fill-opacity=".3"/><g class="opzij">${opzij}</g><g class="voor">${voor}${lift}</g></svg>`;
@@ -495,7 +496,7 @@ function beweegGasten(dt) {
     g.el.style.opacity = Math.min(1, t * 12);
     g.el.style.transform = `translate(${r1(x)}px,${r1(y)}px) scale(${r1(100 * tussen(0.26, 1, t ** 1.3) * g.schaal) / 100}) scaleX(${zij && dx < 0 ? -1 : 1})`;
     g.x = x; g.y = y;
-    if (t === 1) { g.er = true; aankomst(g.i); }
+    if (t === 1) { g.er = true; g.el.classList.add('juicht'); aankomst(g.i); }
   });
   if (gasten.lijst.every(g => g.er)) { const { klaar } = gasten; gasten = null; klaar(); }
 }
@@ -511,6 +512,7 @@ const straks = (stap, ms) => { const deze = ronde; setTimeout(() => { if (deze =
 function wis() {
   ronde++;
   document.body.classList.remove('feest', 'bedolven');
+  $('pas').classList.remove('juicht');
   $('kring').replaceChildren();
   $('bordje').style.visibility = '';
   ramen.forEach(r => r.classList.remove('aan'));
@@ -536,17 +538,24 @@ function naarDorp() {
 function vier(tekst, n) {
   wis();
   stempel('Jaa!');
+  $('pas').classList.add('juicht');
   naarDorp();
   if (rustig) {
     document.body.classList.add('feest');
     laatAfdalen(n, () => {});
-    gasten.lijst.forEach(g => { g.el.style.opacity = 1; g.el.style.transform = `translate(${g.doel[0]}px,${g.doel[1]}px) scale(${g.schaal})`; ramen[g.i].classList.add('aan'); });
+    gasten.lijst.forEach(g => { g.el.classList.add('juicht'); g.el.style.opacity = 1; g.el.style.transform = `translate(${g.doel[0]}px,${g.doel[1]}px) scale(${g.schaal})`; ramen[g.i].classList.add('aan'); });
     gasten = null;
     schrijfNaam(tekst);
     tekenHemel(0);
+    straks(speelGejuich, LEESTIJD * 1000);
     return;
   }
-  laatAfdalen(n, () => { document.body.classList.add('feest'); schrijfNaam(tekst); });
+  laatAfdalen(n, () => {
+    document.body.classList.add('feest');
+    schrijfNaam(tekst);
+    speelGejuich();
+    praat($('kring').children[n >> 1], 'Joehoe!', $('dorp').clientWidth >= 700 ? 52 : 34); // boven de fakkels
+  });
 }
 
 /* ---------- Helaas: lawine ---------- */
@@ -608,12 +617,12 @@ function bedelf() {
 
 /* ---------- Kleine verrassingen ---------- */
 
-function praat(el, tekst) {
+function praat(el, tekst, hoger = 4) {
   const d = $('dorp').getBoundingClientRect(), r = el.getBoundingClientRect(), p = document.createElement('span');
   p.className = 'praat'; p.textContent = tekst;
   $('dorp').append(p);
   p.style.left = klem(r.left - d.left + r.width / 2, p.offsetWidth / 2 + 6, d.width - p.offsetWidth / 2 - 6) + 'px';
-  p.style.top = r.top - d.top - 4 + 'px';
+  p.style.top = r.top - d.top - hoger + 'px';
   if (!rustig) p.animate([{ opacity: 0, transform: 'translate(-50%,-60%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-100%)', offset: 0.12 }, { opacity: 1, transform: 'translate(-50%,-100%)', offset: 0.8 }, { opacity: 0, transform: 'translate(-50%,-140%)' }], { duration: 2200 });
   setTimeout(() => p.remove(), 2150);
 }
@@ -641,8 +650,11 @@ $('dorp').addEventListener('click', e => {
 
 // Echte Zwitserse koeienbel, CC0: freesound.org/people/Sadiquecat/sounds/801793 en 801799
 // Al bij het openen geladen, zodat de bel meteen klinkt bij de klik
-const bell = fetch('koebel.mp3').then(res => res.arrayBuffer())
+const laad = url => fetch(url).then(res => res.arrayBuffer())
   .then(data => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data)).catch(console.error);
+const bell = laad('koebel.mp3');
+// Gejuich bij het vuur, CC0: freesound.org/people/jayfrosting/sounds/333420
+const gejuich = laad('gejuich.mp3');
 let audio, geluiden = 0;
 async function ringBell() {
   // Geluid mag alleen starten vanuit de klik zelf, dus vóór de eerste await
@@ -650,14 +662,22 @@ async function ringBell() {
   audio.resume();
   const buffer = await bell;
   if (!buffer) return;
-  const source = audio.createBufferSource(), volume = audio.createGain();
-  volume.gain.value = 0.6;
-  source.buffer = buffer;
-  source.connect(volume).connect(audio.destination);
+  const source = speel(buffer, 0.6);
   source.onended = () => { if (!--geluiden) [$('koe'), $('pas')].forEach(el => el.classList.remove('luidt')); };
   geluiden++;
   [$('koe'), $('pas')].forEach(el => el.classList.add('luidt'));
+}
+function speel(buffer, sterkte) {
+  const source = audio.createBufferSource(), volume = audio.createGain();
+  volume.gain.value = sterkte;
+  source.buffer = buffer;
+  source.connect(volume).connect(audio.destination);
   source.start();
+  return source;
+}
+async function speelGejuich() {
+  const buffer = await gejuich;
+  if (buffer && audio) speel(buffer, 0.35);
 }
 
 // De /exec-URL van het Apps Script bij de Google Sheet (zie google-sheet.gs)
