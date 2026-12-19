@@ -1,1153 +1,489 @@
 <!doctype html>
 <html lang="nl">
- <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kerstborrel</title>
-  <meta property="og:title" content="Kerstborrel">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;800&amp;family=DM+Sans:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
-  <style>
-  :root {
-    --pine: #2f5e4a;
-    --pine-mid: #3d7360;
-    --pine-deep: #234a3a;
-    --red: #c93a2e;
-    --red-deep: #9e2a22;
-    --lamp: #ffd98a;
-    --snow: #f6f1e7;
-    --mist: #cfe0d3;
-    --gold: #e8c27a;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  html { overflow-x: hidden; }
-  body {
-    background: linear-gradient(180deg, var(--pine-mid) 0%, var(--pine) 55%, var(--pine-deep) 100%);
-    color: var(--snow);
-    font-family: "DM Sans", system-ui, sans-serif;
-    min-height: 100vh;
-    overflow-x: clip; /* niet hidden: dan rekken de lampjes de pagina op telefoons op */
-    position: relative;
-  }
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kerstborrel</title>
+<meta property="og:title" content="Kerstborrel">
+<meta name="theme-color" content="#ff9a76">
+<link rel="preload" href="jost.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Jost van Owen Earl (indestructible type*), SIL Open Font License 1.1, zie OFL.txt */
+@font-face { font-family: Jost; src: url(jost.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+:root {
+  --inkt: #1b1445;
+  --room: #fff3df;
+  --geel: #ffd21f;
+  --rood: #d62f2a;
+  --vlam: #ffb84d;
+  --goot: 72px; /* vrije strook naast de tekst, waar de skiërs langs komen */
+  --k: 1;
+}
+* { box-sizing: border-box; }
+html { background: #0d0a2c; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; color: var(--room); font: 400 19px/1.5 Jost, "Futura", system-ui, sans-serif; overflow-x: hidden; overflow-x: clip; }
+svg { display: block; overflow: visible; }
+p, h1, h2, dl, dd, ul, fieldset, legend { margin: 0; padding: 0; border: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wereld { position: relative; overflow: hidden; overflow: clip; }
+.decor { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+:focus-visible { outline: 3px solid var(--geel); outline-offset: 3px; }
+.uit, .uit * { animation-play-state: paused !important; }
 
-  /* Lampjes boven de pagina */
-  .lights {
-    position: absolute;
-    top: 22px; left: 0;
-    width: 100%; height: 90px;
-    overflow: visible;
-    pointer-events: none;
-  }
-  .lights .wire { stroke: rgba(246, 241, 231, 0.35); stroke-width: 1.5; fill: none; }
-  .bulb {
-    fill: var(--lamp);
-    animation: twinkle 2.8s ease-in-out infinite;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .bulb:nth-of-type(3n) { fill: var(--red); animation-delay: -0.9s; }
-  .bulb:nth-of-type(3n+1) { animation-delay: -1.7s; }
-  @keyframes twinkle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
-  }
+/* ---------- Zonsondergang ---------- */
+.top { position: relative; height: 100vh; height: 100svh; min-height: 566px; max-height: 1100px; display: flex; flex-direction: column; padding: 18px 16px 22px; color: var(--inkt); }
+.lucht { position: absolute; inset: 0; background: linear-gradient(#ff8468 0%, #ff9f73 24%, #ffc384 48%, #ffe2ab 68%); }
+.zon { position: absolute; left: 66%; top: 30%; width: 120px; height: 120px; border-radius: 50%; background: #fff6cf; box-shadow: 0 0 0 26px rgba(255, 246, 207, .28), 0 0 0 64px rgba(255, 246, 207, .16); animation: zakken 5s cubic-bezier(.3, .1, .3, 1) both; }
+@keyframes zakken { from { transform: translateY(-130px); } }
+.schemer { position: absolute; inset: 0; z-index: 1; background: linear-gradient(#120d3d, #2c2270 60%, rgba(68, 48, 140, .75)); opacity: 0; pointer-events: none; }
+.kop { position: relative; z-index: 2; text-align: center; font-weight: 600; font-size: 15px; letter-spacing: .04em; }
+.titel { position: relative; z-index: 2; flex: 1; min-height: 0; width: 100%; max-width: 900px; margin: 8px auto 0; font-size: inherit; }
+.titel svg.woord { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.titel path { fill: none; stroke-linejoin: round; }
+.kabelbaan { position: absolute; left: 0; width: 100vw; top: 0; height: 100%; pointer-events: none; }
+.kabelbaan .kabel { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.gondel { position: absolute; left: 0; top: 43%; width: 58px; animation: varen 44s linear infinite; }
+@keyframes varen { from { transform: translate(-80px, 6vw); } to { transform: translate(calc(100vw + 20px), -6vw); } }
+.gondel .kop-in { animation: gluren 9s ease-in-out infinite; }
+@keyframes gluren { 0%, 12%, 88%, 100% { transform: translateY(24px); } 22%, 78% { transform: none; } }
 
-  /* Gondel die langs de kabel glijdt */
-  .gondola-track {
-    position: absolute;
-    top: 118px; left: 0; right: 0;
-    height: 80px;
-    pointer-events: none;
-    overflow: visible;
-  }
-  .cable { position: absolute; left: 0; right: 0; top: 14px; height: 1px; background: rgba(246,241,231,0.25); }
-  .gondola {
-    position: absolute;
-    top: 14px;
-    width: 66px;
-    height: 59px;
-    margin-top: -2px;
-    animation: ride var(--dur, 26s) linear infinite;
-    animation-delay: var(--delay, 0s);
-  }
-  .gondola .cabin { fill: var(--c, #c93a2e); }
-  .gondola .window { fill: #ffe9b8; }
-  .passenger { animation: peek 9s ease-in-out infinite; animation-delay: var(--peek, 0s); }
-  @keyframes peek {
-    0%, 8%, 92%, 100% { transform: translateY(13px); }
-    18%, 82% { transform: translateY(0); }
-  }
-  .paw { opacity: 0; transform-origin: 28px 21px; stroke-width: 3; stroke-linecap: round; }
-  .party .passenger { animation: none; }
-  .party .paw { opacity: 1; animation: wave 0.7s ease-in-out infinite alternate; }
-  @keyframes wave { from { transform: rotate(-22deg); } to { transform: rotate(24deg); } }
+/* Gele wandelwijzers, zoals langs elk Zwitsers bergpad */
+.wijzer { position: relative; z-index: 4; flex: none; width: min(262px, 100% - 78px); margin: 14px 0 0 78px; }
+.wijzer::before { content: ""; position: absolute; left: 36px; top: -16px; bottom: -22px; width: 9px; border-radius: 5px 5px 0 0; background: linear-gradient(90deg, #6f6a90, #c9c5de 45%, #57527c); }
+.bord { position: relative; margin-bottom: 7px; padding: 5px 46px 6px 16px; background: var(--geel); color: #15102e; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%); }
+/* rood-wit-rode punt: de markering van een bergwandelweg */
+.bord::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 34px; background: linear-gradient(var(--rood) 33.3%, #fff 0 66.6%, var(--rood) 0); }
+.bord:nth-child(2) { margin-left: -12px; margin-right: 22px; }
+.bord dt { font-size: 13px; font-weight: 500; line-height: 1.2; }
+.bord dd { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.nachtjes { position: relative; display: inline-block; margin-left: 0; padding: 1px 12px 2px; background: #fff; color: var(--inkt); font-size: 15px; font-weight: 600; }
+.nachtjes:empty { display: none; }
+.knop { font: 700 18px/1.2 Jost, sans-serif; cursor: pointer; border: 0; border-radius: 99px; padding: 14px 24px; min-height: 50px; color: #fff; background: var(--rood); text-decoration: none; box-shadow: 0 4px 0 #8e1a22; transition: transform .12s, box-shadow .12s; }
+.knop:active { transform: translateY(3px); box-shadow: 0 1px 0 #8e1a22; }
+.naar-pas { position: relative; z-index: 4; flex: none; align-self: center; margin-top: 18px; }
 
-  /* Kerstballen die als eigen passagier meerijden */
-  .rider {
-    position: absolute;
-    top: 14px;
-    width: 30px;
-    animation: ride var(--dur, 30s) linear infinite;
-    animation-delay: var(--delay, 0s);
-  }
-  .rider .bauble {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 100%;
-    animation: sway var(--sw, 5s) ease-in-out infinite;
-    animation-delay: var(--sdelay, 0s);
-  }
+/* ---------- De afdaling ---------- */
+.helling { position: relative; background: linear-gradient(#6d5cbb, #46399a); }
+.helling .rand { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 64px; z-index: 1; }
+.inhoud { position: relative; z-index: 3; max-width: 660px; margin: 0 auto; }
+.verhaal { padding: 112px var(--goot) 120px 22px; }
+.verhaal .intro { font-size: 21px; line-height: 1.48; text-wrap: pretty; }
+.schenk { display: flex; gap: 12px; list-style: none; margin: 34px 0 30px; }
+.schenk li { flex: 1; text-align: center; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.schenk svg { width: 100%; max-width: 118px; margin: 0 auto 4px; }
+.damp path, path.damp { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0; animation: damp 3.6s ease-in-out infinite; }
+.damp path:nth-child(2) { animation-delay: -1.2s; }
+.damp path:nth-child(3) { animation-delay: -2.4s; }
+@keyframes damp { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .75; } 100% { opacity: 0; transform: translateY(-16px); } }
+.gastheren { font-size: 19px; font-weight: 700; text-wrap: balance; }
+/* Telefoon: namen beginnen onder de W van 'Warme Punch' (122px breed, gecentreerd in de linkerhelft) en passen op één regel */
+@media (max-width: 699px) { .gastheren { padding-left: calc(25% - 64px); font-size: min(19px, 4.7vw - .4px); } }
+/* Hier breekt 'Warme Punch' af, dus staat de W verder naar binnen */
+@media (max-width: 349px) { .gastheren { padding-left: calc(25% - 34.5px); font-size: 18px; } }
 
-  /* Kerstballen die zachtjes heen en weer zwaaien */
-  .bauble {
-    position: absolute;
-    width: 26px;
-    pointer-events: none;
-    transform-origin: 50% 0;
-    animation: sway var(--sw, 5s) ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
-    z-index: 0;
-  }
-  .bauble svg { display: block; width: 100%; height: auto; }
-  @keyframes sway {
-    0%, 100% { transform: rotate(-6deg); }
-    50% { transform: rotate(6deg); }
-  }
-  @keyframes ride {
-    from { transform: translateX(-80px); }
-    to   { transform: translateX(calc(100vw + 60px)); }
-  }
+.spoor { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.spoor path { fill: none; stroke: #fff; stroke-width: 2.5; opacity: 0; transition: opacity .25s; }
+.spoor path.bereden { opacity: .42; }
+.groep { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.gast { position: absolute; left: 0; top: 0; width: 48px; height: 52px; margin: -48px 0 0 -24px; }
+.gast svg { position: relative; width: 100%; height: 100%; }
+.gloed { position: absolute; left: 50%; top: 20%; width: 190px; height: 190px; margin: -95px 0 0 -95px; background: radial-gradient(closest-side, rgba(255, 190, 90, .6), rgba(255, 160, 70, .2) 45%, rgba(255, 150, 60, 0)); }
+.gast .opzij, .gast .lift { display: none; }
+.gast.zij .opzij { display: block; }
+.gast.zij .voor { display: none; }
+.gast.op .lift { display: block; }
+.gast.op .gezicht { display: none; }
+.armen-hoog, .mond-open { display: none; }
+.juicht .armen, .juicht .mond, .luidt .foto .armen, .luidt .foto .mond { display: none; }
+.juicht .armen-hoog, .juicht .mond-open, .luidt .foto .armen-hoog, .luidt .foto .mond-open { display: block; }
+.armen-hoog { transform-origin: 33px 30px; animation: zwier .5s ease-in-out infinite alternate; }
+@keyframes zwier { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.vlam { transform-box: fill-box; transform-origin: 50% 100%; animation: flakker .5s ease-in-out infinite alternate; }
+@keyframes flakker { from { transform: scale(1, .9) rotate(-4deg); } to { transform: scale(.88, 1.12) rotate(5deg); } }
+.vlok { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
-  main {
-    position: relative;
-    z-index: 1;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 214px 16px 180px;
-  }
-  .card {
-    width: min(660px, 100%);
-    padding: clamp(36px, 7vw, 60px) clamp(24px, 6vw, 56px);
-    background: rgba(35, 74, 58, 0.55);
-    border: 1px solid rgba(232, 194, 122, 0.7);
-    text-align: center;
-    position: relative;
-  }
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: 9px;
-    border: 1px solid rgba(232, 194, 122, 0.25);
-    pointer-events: none;
-  }
+/* ---------- Nachtskipas ---------- */
+.pashelling { background: linear-gradient(#352c82, #221b5f); }
+.pasvak { padding: 92px 16px 98px; max-width: 472px; }
+.pas { position: relative; background: var(--room); color: var(--inkt); border-radius: 22px; scroll-margin-top: 14px; box-shadow: 0 22px 50px rgba(8, 5, 40, .45); }
+.koord { position: absolute; left: 50%; bottom: calc(100% - 22px); width: 60px; height: 110px; margin-left: -30px; }
+.paskop { position: relative; display: flex; align-items: baseline; justify-content: space-between; padding: 34px 22px 10px; background: var(--rood); color: #fff; border-radius: 22px 22px 0 0; }
+.paskop::before { content: ""; position: absolute; left: 50%; top: 11px; width: 58px; height: 13px; margin-left: -29px; border-radius: 9px; background: #231c61; }
+.paskop h2 { font-size: 29px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
+.paskop span { font-weight: 700; font-size: 17px; white-space: nowrap; }
+.foto { position: relative; height: 112px; overflow: hidden; background: linear-gradient(#241c66, #5a49ad); }
+.foto .berg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.foto .rij { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
+.foto .gast { position: relative; flex: none; width: 56px; height: 66px; margin: 0 -1px; animation: erbij .45s cubic-bezier(.3, 1.7, .5, 1) both; }
+.foto .gloed { width: 120px; height: 120px; margin: -60px 0 0 -48px; }
+@keyframes erbij { from { transform: translateY(70px); } }
+.velden { padding: 16px 22px 20px; }
+.veld { display: block; font-weight: 600; font-size: 17px; line-height: 1.3; }
+.veld input { display: block; width: 100%; margin-top: 6px; font: 600 20px/1.2 Jost, sans-serif; color: var(--inkt); background: #fff; border: 2px solid #8b80b8; border-radius: 10px; padding: 11px 13px; }
+.veld input:focus { outline: 3px solid var(--rood); outline-offset: 1px; }
+.aantal { margin-top: 16px; min-width: 0; }
+.aantal legend { font-weight: 600; font-size: 17px; line-height: 1.3; }
+.aantal div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 7px; }
+.aantal label { position: relative; display: block; }
+.aantal input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.aantal span { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 10px; border: 2px solid #8b80b8; background: #fff; font-weight: 700; font-size: 19px; }
+.aantal input:checked + span { background: var(--inkt); border-color: var(--inkt); color: var(--geel); }
+.aantal input:focus-visible + span { outline: 3px solid var(--rood); outline-offset: 2px; }
+.knoppen { display: grid; gap: 12px; margin-top: 20px; }
+.knoppen .knop:focus-visible { outline-color: var(--inkt); }
+.knop.ja { font-size: 23px; min-height: 58px; }
+.knop.nee { background: transparent; color: var(--inkt); box-shadow: inset 0 0 0 2px #8b80b8; }
+.knop:disabled { opacity: .55; cursor: wait; }
+.strook { position: relative; padding: 14px 22px 18px; border-top: 3px dashed #cbbfa9; }
+/* halve gaatjes aan de uiteinden van de scheurlijn */
+.strook::before, .strook::after { content: ""; position: absolute; top: -12px; left: -11px; width: 22px; height: 22px; border-radius: 50%; background: #2a226c; }
+.strook::after { left: auto; right: -11px; }
+.antwoord { display: flex; align-items: center; justify-content: center; min-height: 54px; font-weight: 700; font-size: 19px; line-height: 1.35; text-align: center; text-wrap: balance; }
+.antwoord:empty { margin: 0 auto; max-width: 250px; height: 40px; min-height: 40px; margin-block: 7px; opacity: .85; background: repeating-linear-gradient(90deg, var(--inkt) 0 2px, transparent 2px 5px, var(--inkt) 5px 9px, transparent 9px 11px, var(--inkt) 11px 12px, transparent 12px 16px, var(--inkt) 16px 19px, transparent 19px 23px); }
+.stempel { position: absolute; right: 12px; top: 18px; padding: 2px 14px; border: 4px solid; border-radius: 10px; font-weight: 800; font-size: 30px; line-height: 1.2; color: #fff; background: var(--rood); transform: rotate(-11deg); visibility: hidden; }
+.gestempeld .stempel { visibility: visible; animation: stempel .35s cubic-bezier(.5, 0, .9, .5) both; }
+@keyframes stempel { from { transform: rotate(-24deg) scale(3.2); opacity: 0; } }
 
-  /* Proost: twee glazen die tegen elkaar tikken */
-  .toast {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 6px;
-    height: 118px;
-    margin: 0 auto 20px;
-    position: relative;
-  }
-  .glass { width: 46px; height: 84px; overflow: visible; }
-  .glass.left { transform-origin: 50% 100%; animation: clinkL 4.8s ease-in-out infinite; }
-  .glass.right { transform-origin: 50% 100%; animation: clinkR 4.8s ease-in-out infinite; }
-  @keyframes clinkL {
-    0%, 78%, 100% { transform: translateX(0) rotate(0deg); }
-    84% { transform: translateX(14px) rotate(-14deg); }
-    90% { transform: translateX(6px) rotate(-6deg); }
-  }
-  @keyframes clinkR {
-    0%, 78%, 100% { transform: translateX(0) rotate(0deg); }
-    84% { transform: translateX(-14px) rotate(14deg); }
-    90% { transform: translateX(-6px) rotate(6deg); }
-  }
-  .spark {
-    position: absolute;
-    left: 50%;
-    top: 26px;
-    width: 92px;
-    height: 92px;
-    margin-left: -46px;
-    pointer-events: none;
-    opacity: 0;
-    animation: spark 4.8s ease-out infinite;
-  }
-  @keyframes spark {
-    0%, 82% { opacity: 0; transform: scale(0.4); }
-    85% { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.5); }
-  }
-  .steam path {
-    fill: none;
-    stroke: rgba(246, 241, 231, 0.5);
-    stroke-width: 2;
-    stroke-linecap: round;
-    animation: steam 3.6s ease-in-out infinite;
-  }
-  .steam path:nth-child(2) { animation-delay: -1.2s; }
-  .steam path:nth-child(3) { animation-delay: -2.4s; }
-  @keyframes steam {
-    0% { opacity: 0; transform: translateY(6px); }
-    40% { opacity: 0.8; }
-    100% { opacity: 0; transform: translateY(-16px); }
-  }
+/* ---------- Bij Chalet Denos ---------- */
+.dorp { position: relative; height: 480px; height: clamp(400px, 100svh - 98px, 1000px); background: linear-gradient(#0d0a2c 10%, #1c1654 45%, #3d2f86 72%); }
+.wolken { position: absolute; left: 0; top: -82px; width: 100%; height: 124px; z-index: 4; pointer-events: none; }
+.melding { position: absolute; left: 50%; top: -62px; z-index: 8; width: max-content; max-width: calc(100% - 40px); padding: 9px 22px 10px; border-radius: 18px; background: var(--room); color: var(--inkt); font-weight: 700; font-size: 20px; line-height: 1.3; text-align: center; text-wrap: balance; transform: translateX(-50%); box-shadow: 0 8px 24px rgba(8, 5, 40, .4); pointer-events: none; }
+.melding:empty { display: none; }
+.hemel { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+.f { position: absolute; left: calc(50% + var(--x) * var(--k) * 1px); bottom: calc(var(--y) * var(--k) * 1px); width: calc(var(--w) * var(--k) * 1px); z-index: 3; }
+.f svg { width: 100%; height: auto; }
+button.f { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chalet { --x: -192; --y: 104; --w: 196; z-index: 1; }
+.vuur { --x: 14; --y: 84; --w: 88; z-index: 2; }
+.vuur .gloed { top: 60%; width: 460%; height: 360%; margin: 0; transform: translate(-50%, -50%); opacity: .75; }
+.schaap { --x: 106; --y: 106; --w: 76; z-index: 2; }
+.schaap.twee { --x: 60; --y: 150; --w: 58; z-index: 1; }
+.koe { --x: -190; --y: 10; --w: 142; }
+.marmot { --x: 92; --y: 6; --w: 96; }
+.bordje { --x: -30; --y: 2; --w: 112; z-index: 5; visibility: hidden; }
+.ruit { fill: #5c3c33; transition: fill .4s; }
+.ruit.aan { fill: #ffd873; }
+.lampje { animation: lampje 2.4s ease-in-out infinite; }
+.lampje:nth-child(3n) { animation-delay: -.8s; }
+.lampje:nth-child(3n+1) { animation-delay: -1.6s; }
+@keyframes lampje { 50% { opacity: .35; } }
+.knipper { transform-box: fill-box; transform-origin: center; animation: knipper 5s infinite; }
+@keyframes knipper { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+.oor { transform-box: fill-box; transform-origin: 90% 50%; animation: oor 6s infinite; }
+@keyframes oor { 0%, 84%, 92%, 100% { transform: none; } 88%, 96% { transform: rotate(-22deg); } }
+.kaak { animation: kauw .9s ease-in-out infinite; }
+@keyframes kauw { 50% { transform: translate(-2px, 2px); } }
+.koe .hoofd { transform-origin: 146px 52px; animation: knik 5s ease-in-out infinite; }
+@keyframes knik { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(5deg); } }
+.koe .bel { transform-origin: 143px 84px; animation: bel 2.6s ease-in-out infinite; }
+@keyframes bel { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.koe.luidt .hoofd { animation-duration: .6s; }
+.koe.luidt .bel { animation: luid .3s ease-in-out infinite alternate; }
+@keyframes luid { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+.staart { transform-origin: 30px 54px; animation: staart 4s ease-in-out infinite; }
+@keyframes staart { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(24deg); } 90% { transform: rotate(-10deg); } }
+.feest .schaap svg { animation: hup 1.3s ease-out infinite; }
+.feest .schaap.twee svg { animation-delay: -.5s; }
+@keyframes hup { 0%, 45%, 100% { transform: none; } 22% { transform: translateY(-20%) rotate(-4deg); } }
+.marmot .lijf { transform: translateY(40px); transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); }
+.marmot .wakker { opacity: 0; }
+.feest .marmot .lijf { transform: none; }
+.marmot.gluurt .lijf { transform: translateY(22px); }
+.feest .marmot .wakker, .marmot.gluurt .wakker { opacity: 1; }
+.feest .marmot .dicht, .feest .marmot .zzz, .marmot.gluurt .dicht, .marmot.gluurt .zzz { display: none; }
+.feest .marmot .arm { transform-box: fill-box; transform-origin: 20% 90%; animation: zwaai .35s ease-in-out infinite alternate; }
+@keyframes zwaai { to { transform: rotate(-34deg); } }
+.zzz text { font: 800 17px Jost, sans-serif; fill: #d9d4ff; opacity: 0; animation: zzz 3.6s ease-out infinite; }
+.zzz text:nth-child(2) { animation-delay: -2.4s; }
+.zzz text:nth-child(3) { animation-delay: -1.2s; }
+@keyframes zzz { 0% { opacity: 0; transform: none; } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(16px, -34px); } }
+.praat { position: absolute; z-index: 8; padding: 3px 12px 4px; border-radius: 14px; background: var(--room); color: var(--inkt); font-weight: 600; font-size: 16px; line-height: 1.3; white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); }
+.kring { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; }
+.kring .gast { transform-origin: 50% 92%; }
+.kring .gloed { opacity: .4; }
+.luidt .foto .gast svg, .juicht .foto .gast svg { animation: juich .42s ease-out infinite alternate; }
+/* Bij het vuur een paar seconden springen, daarna alleen nog zwaaien */
+.kring .juicht svg { animation: juich .36s ease-out 18 alternate; }
+:is(.luidt, .juicht) .foto .gast:nth-child(even) svg, .kring .juicht:nth-child(even) svg { animation-delay: -.3s; }
+@keyframes juich { to { transform: translateY(-11px) rotate(3deg); } }
 
-  .eyebrow {
-    font-family: "League Spartan", sans-serif;
-    font-weight: 600;
-    font-size: 13px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin: 0 0 12px;
-  }
-  h1 {
-    font-family: "League Spartan", sans-serif;
-    font-weight: 800;
-    font-size: clamp(52px, 11vw, 88px);
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-    margin: 0 0 18px;
-    color: var(--snow);
-  }
-  h1 span { color: #ff8a7a; }
-  .lead {
-    font-size: clamp(17px, 2.6vw, 19px);
-    line-height: 1.6;
-    color: var(--mist);
-    max-width: 460px;
-    margin: 0 auto 28px;
-  }
-  .menu {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 0 0 30px;
-    padding: 0;
-    list-style: none;
-  }
-  .menu li {
-    font-size: 14px;
-    padding: 7px 14px;
-    border: 1px solid rgba(255, 138, 122, 0.6);
-    color: var(--snow);
-    background: rgba(158, 42, 34, 0.45);
-  }
-  .details {
-    border-top: 1px solid rgba(232, 194, 122, 0.45);
-    border-bottom: 1px solid rgba(232, 194, 122, 0.45);
-    padding: 20px 0;
-    display: grid;
-    gap: 14px;
-    margin: 0 0 32px;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    align-items: baseline;
-    gap: 12px;
-    text-align: left;
-  }
-  .row dt {
-    font-family: "League Spartan", sans-serif;
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-  .row dd {
-    margin: 0;
-    font-size: 18px;
-    border-bottom: 1px dashed rgba(246, 241, 231, 0.35);
-    padding-bottom: 6px;
-    min-height: 30px;
-  }
-  .rsvp { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .count-row { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--mist); }
-  .count-row select, .count-row input {
-    font-family: "DM Sans", system-ui, sans-serif;
-    font-size: 16px;
-    padding: 8px 12px;
-    background: var(--pine-deep);
-    color: var(--snow);
-    border: 1px solid var(--gold);
-    border-radius: 0;
-  }
-  .count-row input { width: 200px; min-width: 0; }
-  button:disabled { opacity: 0.6; cursor: wait; }
-  .rsvp-label { font-size: 15px; color: var(--mist); margin: 0; }
-  .buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  button {
-    font-family: "League Spartan", sans-serif;
-    font-weight: 600;
-    font-size: 16px;
-    letter-spacing: 0.04em;
-    padding: 14px 26px;
-    border-radius: 0;
-    cursor: pointer;
-    border: 1px solid var(--gold);
-    background: transparent;
-    color: var(--snow);
-    transition: background-color 0.2s, color 0.2s;
-  }
-  button.primary { background: var(--red); border-color: var(--red); color: var(--snow); }
-  button.primary:hover { background: var(--red-deep); }
-  button:not(.primary):hover { background: rgba(232, 194, 122, 0.15); }
-  button:focus-visible { outline: 2px solid var(--snow); outline-offset: 3px; }
-  .thanks { margin: 0; font-size: 17px; color: var(--gold); min-height: 26px; }
-  .sign { margin-top: 32px; font-size: 14px; color: var(--mist); }
-  .sign strong { color: var(--snow); font-weight: 500; }
+/* Lawine: de sneeuw ligt vóór de dieren, die er een voor een uit ploppen */
+.pak { position: absolute; left: 0; bottom: -4px; width: 100%; height: calc(176px * var(--k)); z-index: 5; transform: translateY(105%); pointer-events: none; }
+.hoedje { opacity: 0; }
+.bedolven .hoedje { opacity: 1; }
 
-  /* Sneeuwkanonnen en sneeuw bij "Jaa" */
-  .cannon {
-    position: fixed;
-    bottom: 14px;
-    width: 74px;
-    height: 74px;
-    z-index: 4;
-    pointer-events: none;
-  }
-  .cannon.left { left: 14px; }
-  .cannon.right { right: 14px; }
-  .cannon svg { width: 100%; height: 100%; overflow: visible; }
-  .cannon .barrel {
-    transform-box: view-box;
-    transform-origin: 30px 56px;
-    transition: transform 0.5s cubic-bezier(.2,.8,.3,1);
-  }
-  .cannon.left.fire .barrel { transform: rotate(38deg); }
-  .cannon.right.fire .barrel { transform: rotate(-38deg); }
-  .flake-wrap {
-    position: fixed;
-    left: 0; top: 0;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .flake {
-    position: absolute;
-    inset: 0;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6f1e7' stroke-width='1.5' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10'/><path d='M9.2 4.2L12 6.6l2.8-2.4M9.2 19.8L12 17.4l2.8 2.4'/></svg>") center / contain no-repeat;
-  }
-  @media (max-width: 700px) {
-    .cannon { width: 52px; height: 52px; bottom: 8px; }
-    .cannon.left { left: 6px; }
-    .cannon.right { right: 6px; }
-  }
-
-  .tlight { animation: tlight 2.4s ease-in-out infinite; }
-  @keyframes tlight { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-  /* Lawine bij "Helaas": blijft binnen de schuine rand van de piste */
-  .avalanche { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 75.3% 100%, 0 100%); }
-  .piste-r .avalanche { clip-path: polygon(0 0, 100% 0, 100% 100%, 24.7% 100%); }
-  .avalanche span { position: absolute; left: 0; top: 0; border-radius: 50%; background: #f6f1e7; box-shadow: inset -6px -8px 0 #d5e2dc; opacity: 0; }
-  .pile { position: absolute; left: -2px; bottom: -2px; width: 64px; height: 26px; border-radius: 50% 50% 40% 40%; background: #f6f1e7; box-shadow: inset -5px -6px 0 #d5e2dc; opacity: 0; }
-
-  /* Sneeuwkappen op de bergtoppen: verschijnen zodra de sneeuw valt */
-  .caps { opacity: 0; transition: opacity 2.4s ease 3.2s; }
-  body.snowy .caps { opacity: 1; }
-
-  /* Chalet Denos tussen de bergen */
-  .chalet {
-    position: absolute;
-    left: 17%;
-    bottom: 22px;
-    width: 176px;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .chalet svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .campfire {
-    position: absolute;
-    left: calc(17% + 206px);
-    bottom: 22px;
-    width: 84px;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .campfire svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .campfire .flame {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: flicker 0.7s ease-in-out infinite alternate;
-  }
-  .campfire .flame.b { animation-duration: 0.55s; animation-delay: -0.3s; }
-  .campfire .flame.c { animation-duration: 0.9s; animation-delay: -0.5s; }
-  @keyframes flicker {
-    from { transform: scale(1, 1); }
-    to   { transform: scale(0.96, 1.05); }
-  }
-
-  /* Zijdecoraties naast de kaart */
-  .deco { position: absolute; z-index: 1; pointer-events: none; }
-  .deco.left { left: clamp(10px, 3vw, 40px); }
-  .deco.right { right: clamp(10px, 3vw, 40px); }
-  .tree { width: 84px; transform-origin: 50% 100%; animation: treesway 6s ease-in-out infinite; }
-  .tree.s { width: 62px; animation-duration: 7.5s; }
-  .tree.l { width: 104px; animation-duration: 8s; }
-  .tree.d1 { animation-delay: -2s; }
-  .tree.d2 { animation-delay: -4.5s; }
-  @keyframes treesway {
-    0%, 100% { transform: rotate(-1.5deg); }
-    50% { transform: rotate(1.5deg); }
-  }
-  .skier {
-    position: absolute;
-    width: 56px;
-    animation: ski 16s linear infinite;
-    opacity: 0;
-  }
-  .skier.left { left: 0; top: 0; }
-  .skier.right { right: 0; top: 0; transform: scaleX(-1); }
-  @keyframes ski {
-    0% { opacity: 0; }
-    4% { opacity: 1; }
-    92% { opacity: 1; }
-    100% { opacity: 0; }
-    0.0% { transform: translate(0px, 0px) scaleX(1); }
-    21.5% { transform: translate(110px, 140px) scaleX(-1); }
-    35.4% { transform: translate(20px, 230px) scaleX(1); }
-    49.2% { transform: translate(110px, 320px) scaleX(-1); }
-    63.1% { transform: translate(20px, 410px) scaleX(1); }
-    76.9% { transform: translate(110px, 500px) scaleX(-1); }
-    90.8% { transform: translate(20px, 590px) scaleX(1); }
-    100.0% { transform: translate(60px, 650px) scaleX(1); }
-  }
-  .skier.right { animation-name: skiR; animation-delay: -8s; }
-  @keyframes skiR {
-    0% { opacity: 0; }
-    4% { opacity: 1; }
-    92% { opacity: 1; }
-    100% { opacity: 0; }
-    0.0% { transform: translate(0px, 0px) scaleX(-1); }
-    28.5% { transform: translate(-110px, 185px) scaleX(1); }
-    42.3% { transform: translate(-20px, 275px) scaleX(-1); }
-    56.2% { transform: translate(-110px, 365px) scaleX(1); }
-    70.0% { transform: translate(-20px, 455px) scaleX(-1); }
-    83.8% { transform: translate(-110px, 545px) scaleX(1); }
-    97.7% { transform: translate(-20px, 635px) scaleX(-1); }
-    100.0% { transform: translate(-60px, 650px) scaleX(-1); }
-  }
-  .garland circle { animation: twinkle 2.4s ease-in-out infinite; }
-  .garland circle:nth-child(3n) { fill: #c93a2e; }
-  .garland circle:nth-child(3n+1) { animation-delay: -0.8s; }
-  .garland circle:nth-child(3n+2) { animation-delay: -1.6s; }
-  .star { width: 64px; transform-origin: 50% 50%; animation: spin 14s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (max-width: 1000px) { .deco { display: none; } }
-
-  /* Pistes aan beide kanten */
-  .piste-l, .piste-r { position: absolute; top: 0; bottom: 0; width: 300px; z-index: 0; pointer-events: none; overflow: hidden; }
-  .piste-l { left: 0; }
-  .piste-r { right: 0; }
-  .piste-r > svg:first-child { transform: scaleX(-1); } /* alleen de helling, niet de skiërs */
-  .piste-l svg, .piste-r svg { display: block; width: 100%; height: 100%; }
-  .run-skier { position: absolute; left: 0; top: 0; width: 60px; height: 70px; will-change: transform; }
-  .run-skier svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .track { position: absolute; inset: 0; fill: none; stroke: #f6f1e7; stroke-opacity: 0.13; stroke-width: 2; }
-  .scarf { transform-origin: 31px 21px; animation: flutter 0.5s ease-in-out infinite alternate; }
-  @keyframes flutter { from { transform: rotate(-9deg); } to { transform: rotate(10deg) scaleX(0.92); } }
-  @media (max-width: 1100px) { .piste-l, .piste-r { display: none; } }
-
-  /* Dieren rond het chalet */
-  .animal { position: absolute; z-index: 1; pointer-events: none; }
-  .animal svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .cow { left: calc(17% - 112px); bottom: 22px; width: 112px; }
-  .sheep { left: calc(17% + 296px); bottom: 20px; width: 66px; }
-  .sheep.two { left: calc(17% + 358px); bottom: 26px; width: 58px; }
-  .marmot { left: calc(17% + 430px); bottom: 14px; width: 92px; }
-  .chamois { left: calc(17% + 532px); bottom: 28px; width: 60px; }
-  .deer { left: calc(17% + 592px); bottom: 22px; width: 78px; }
-  .ibex { left: calc(50% - 35px); bottom: 66px; width: 70px; }
-
-  .blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; animation-delay: var(--delay, 0s); }
-  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-  .ear { transform-box: fill-box; transform-origin: 100% 100%; animation: ear 6s infinite; animation-delay: var(--delay, 0s); }
-  @keyframes ear { 0%, 84%, 92%, 100% { transform: rotate(0); } 88%, 96% { transform: rotate(-24deg); } }
-  .jaw { animation: chew 0.9s ease-in-out infinite; }
-  @keyframes chew { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-1.5px, 2px); } }
-  .breath { fill: none; stroke: rgba(246, 241, 231, 0.65); stroke-width: 2; stroke-linecap: round; animation: breath 3.4s ease-out infinite; }
-  @keyframes breath {
-    0%, 30% { opacity: 0; transform: translate(0, 0); }
-    50% { opacity: 1; }
-    100% { opacity: 0; transform: translate(9px, -9px); }
-  }
-  .sheep .head { transform-origin: 72px 42px; transition: transform 0.8s ease; }
-  .sad .sheep .head { transform: translateY(7px) rotate(50deg); }
-  .party .sheep { animation: hop 1.5s ease-out infinite; }
-  .party .sheep.two { animation-delay: -0.6s; }
-  @keyframes hop {
-    0%, 45%, 100% { transform: translateY(0); }
-    22% { transform: translateY(-20px); }
-  }
-  .cow .head { transform-origin: 84px 44px; animation: nod 5s ease-in-out infinite; }
-  @keyframes nod { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(6deg); } }
-  .cow .bell { transform-origin: 91px 57px; animation: ring 2.5s ease-in-out infinite; }
-  @keyframes ring { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
-  .ringing .head { animation-duration: 0.7s; }
-  .ringing .bell { animation: ringhard 0.35s ease-in-out infinite alternate; }
-  @keyframes ringhard { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
-  .party .ibex { animation: leap 3s ease-in-out infinite; }
-  @keyframes leap {
-    0%, 60%, 100% { transform: translate(0, 0); }
-    15% { transform: translate(14px, -38px) rotate(-12deg); }
-    30% { transform: translate(28px, 0); }
-    45% { transform: translate(14px, -24px) rotate(6deg); }
-  }
-
-  /* Marmot: winterslaap tot iemand "Jaa" zegt */
-  .marmot .body { transform: translateY(27px); transition: transform 0.6s cubic-bezier(.3, 1.6, .5, 1); }
-  .marmot .open { opacity: 0; }
-  .party .marmot .body { transform: none; }
-  .party .marmot .open { opacity: 1; }
-  .party .marmot .shut, .party .marmot .zzz { display: none; }
-  .zzz text { font: 800 13px "League Spartan", sans-serif; fill: var(--mist); opacity: 0; animation: zzz 3.6s ease-out infinite; }
-  .zzz text:nth-child(2) { animation-delay: -2.4s; }
-  .zzz text:nth-child(3) { animation-delay: -1.2s; }
-  @keyframes zzz {
-    0% { opacity: 0; transform: translate(0, 0); }
-    30% { opacity: 1; }
-    100% { opacity: 0; transform: translate(14px, -30px); }
-  }
-
-  /* Sneeuwvogel: landt op het snoer, kijkt rond en vliegt weer weg */
-  .bird { animation: visit 18s ease-in-out infinite; }
-  @keyframes visit {
-    0% { transform: translate(420px, -90px); }
-    12%, 62% { transform: translate(0, 0); }
-    76%, 100% { transform: translate(-640px, -100px); }
-  }
-  .bird .look { transform-box: fill-box; transform-origin: center; animation: look 18s step-end infinite; }
-  @keyframes look { 0%, 34%, 50% { transform: scaleX(1); } 22%, 42% { transform: scaleX(-1); } }
-  .bird .wings { animation: wings 18s step-end infinite; }
-  @keyframes wings { 0%, 62% { opacity: 1; } 12% { opacity: 0; } }
-  .bird .flap { transform-origin: 2px -13px; animation: flap 0.22s ease-in-out infinite alternate; }
-  @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-0.7); } }
-  .lap { position: fixed; left: 0; top: 0; width: 84px; z-index: 6; pointer-events: none; }
-  .lap svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .banner { transform-origin: 20px -15px; animation: banner 0.9s ease-in-out infinite alternate; }
-  @keyframes banner { from { transform: rotate(-3deg) skewY(-2deg); } to { transform: rotate(3deg) skewY(2deg); } }
-  .lap .bird, .lap .look, .lap .wings { animation: none; }
-
-  @media (max-width: 1100px) { .chamois, .deer, .ibex { display: none; } }
-
-  /* Bergen onderaan */
-  .mountains {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    width: 100%;
-    height: 170px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* Telefoons: twee rijen, zodat de dieren naast het chalet passen */
-  @media (max-width: 700px) {
-    .rider { display: none; }
-    .mountains { left: -80%; width: 260%; height: 270px; }
-    .chalet { left: 6%; bottom: 116px; width: 140px; }
-    .campfire { left: calc(6% + 158px); bottom: 116px; width: 66px; }
-    .sheep { left: calc(6% + 232px); bottom: 112px; width: 56px; }
-    .sheep.two { left: calc(6% + 282px); bottom: 120px; width: 50px; }
-    .cow { left: calc(50% - 128px); bottom: 20px; width: 104px; }
-    .marmot { left: calc(50% + 20px); bottom: 14px; width: 94px; }
-    main { padding-bottom: 290px; }
-  }
-  @media (max-width: 480px) {
-    .row { grid-template-columns: 1fr; gap: 4px; text-align: center; }
-    .row dd { border-bottom: none; }
-    main { padding-top: 200px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; }
-  }
+@media (max-width: 359px) {
+  :root { --k: .83; }
+  body { font-size: 18px; }
+  .bord { padding-right: 30px; padding-left: 12px; }
+  .bord dd { font-size: 18px; }
+  .knop { font-size: 17px; padding-inline: 16px; }
+  .gondel { width: 47px; }
+  .paskop { padding-inline: 16px; }
+  .paskop h2 { font-size: 25px; }
+  .paskop span { font-size: 15px; }
+  .verhaal .intro { font-size: 19px; }
+  .velden { padding-inline: 16px; }
+  .aantal div { gap: 4px; }
+}
+@media (min-width: 700px) {
+  :root { --k: 1.3; --goot: 22px; }
+  .top { padding: 26px 40px 34px; }
+  .kop { font-size: 19px; }
+  .zon { width: 190px; height: 190px; }
+  .gondel { width: 88px; top: 40%; }
+  .wijzer { width: 330px; margin-left: calc(50% - 120px); }
+  .bord dt { font-size: 15px; }
+  .bord dd { font-size: 23px; }
+  .nachtjes { font-size: 17px; }
+  .verhaal .intro { font-size: 28px; }
+  .verhaal { padding-top: 150px; padding-bottom: 140px; text-align: center; }
+  .schenk { justify-content: center; gap: 50px; margin: 46px 0 40px; }
+  .schenk li { flex: none; width: 150px; font-size: 22px; }
+  .schenk svg { max-width: 140px; }
+  .gastheren { font-size: 22px; }
+  .helling .rand { height: 110px; }
+  .gast { width: 66px; height: 72px; margin: -66px 0 0 -33px; }
+  .pasvak { padding-top: 130px; padding-bottom: 118px; }
+  .dorp { height: clamp(480px, 100svh - 118px, 1000px); }
+  .wolken { top: -110px; height: 180px; }
+  .melding { top: -70px; font-size: 24px; }
+  .pak { height: calc(136px * var(--k)); }
+  .chalet { --x: -262; --y: 78; --w: 224; }
+  .koe { --x: -186; --y: 20; }
+  .vuur { --x: -6; --y: 56; }
+  .schaap { --x: 112; --y: 74; }
+  .schaap.twee { --x: 176; --y: 104; }
+  .marmot { --x: 176; --y: 8; }
+  .bordje { --x: 62; --y: 2; }
+}
+/* Breed: titel en wijzer naast elkaar, dan is er hoogte voor echt lange letters */
+@media (min-width: 1000px) {
+  .top { display: grid; grid-template: auto 1fr auto auto / minmax(0, 620px) 340px; column-gap: clamp(84px, 9vw, 150px); justify-content: center; }
+  .kop { grid-column: 1; }
+  .titel { grid-area: 2 / 1 / 5 / 2; margin: 10px 0 0; max-width: none; height: auto; margin-bottom: 8vh; }
+  .wijzer { grid-area: 3 / 2; margin: 0; }
+  .naar-pas { grid-area: 4 / 2; align-self: start; justify-self: start; margin-bottom: 4vh; }
+}
+/* Telefoon op zijn kant: ook naast elkaar, anders blijft er geen hoogte over voor de titel */
+@media (min-width: 560px) and (max-height: 520px) {
+  .top { display: grid; grid-template: auto 1fr auto auto / minmax(0, 1fr) 250px; column-gap: 92px; min-height: 350px; padding: 12px 24px; }
+  .kop { grid-column: 1; }
+  .titel { grid-area: 2 / 1 / 5 / 2; margin-bottom: 14px; }
+  .top .wijzer { grid-area: 2 / 2 / 4 / 3; align-self: end; width: 250px; margin: 0; }
+  .top .bord dd { font-size: 18px; }
+  .naar-pas { grid-area: 4 / 2; justify-self: center; margin: 12px 0 0; font-size: 16px; padding-inline: 12px; white-space: nowrap; }
+  .gondel { width: 47px; }
+}
+@media (min-width: 1100px) {
+  :root { --k: 1.5; }
+  .chalet { --x: -330; }
+  .koe { --x: -232; }
+  .vuur { --x: -30; }
+  .schaap { --x: 112; }
+  .schaap.twee { --x: 196; }
+  .marmot { --x: 212; }
+  .bordje { --x: 92; --w: 96; }
+  .schaap { --y: 82; }
+  .schaap.twee { --y: 108; }
+}
+@media (min-width: 1600px) { :root { --k: 1.8; } }
+@media (min-width: 700px) and (max-height: 720px) { .wijzer { width: 300px; } .bord dd { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .damp path { opacity: .5; }
+  .gondel { transform: translate(2vw, 5.4vw); }
+  .gondel:nth-of-type(3) { transform: translate(34vw, 1.8vw); }
+  .gondel:nth-of-type(4) { transform: translate(58vw, -1vw); }
+  .gondel:nth-of-type(5) { transform: translate(84vw, -4.1vw); }
+  .zzz text:nth-child(1) { opacity: 1; }
+}
 </style>
 </head>
- <body>
-  <!-- Lampjes -->
-  <svg class="lights" viewBox="0 0 1280 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-   <path class="wire" d="M0 14 Q320 62 640 14 Q960 62 1280 14" /> <circle class="bulb" cx="20" cy="23" r="5" /> <circle class="bulb" cx="100" cy="33" r="5" /> <circle class="bulb" cx="180" cy="39" r="5" /> <circle class="bulb" cx="260" cy="43" r="5" /> <circle class="bulb" cx="340" cy="44" r="5" /> <circle class="bulb" cx="420" cy="42" r="5" /> <circle class="bulb" cx="500" cy="36" r="5" /> <circle class="bulb" cx="580" cy="28" r="5" /> <circle class="bulb" cx="660" cy="23" r="5" /> <circle class="bulb" cx="740" cy="33" r="5" /> <circle class="bulb" cx="820" cy="39" r="5" /> <circle class="bulb" cx="900" cy="43" r="5" /> <circle class="bulb" cx="980" cy="44" r="5" /> <circle class="bulb" cx="1060" cy="42" r="5" /> <circle class="bulb" cx="1140" cy="36" r="5" /> <circle class="bulb" cx="1220" cy="28" r="5" />
-   <g transform="translate(760 28.6)">
-    <g class="bird">
-     <g class="wings"><path class="flap" d="M-2 -13 Q4 -36 18 -34 Q14 -20 8 -11 Z" fill="#8fcbe0" /></g>
-     <path d="M-3 -4 V0 M3 -4 V0" stroke="#e8c27a" stroke-width="1.6" stroke-linecap="round" /> <polygon points="8,-14 21,-19 20,-11" fill="#8fcbe0" /> <ellipse cx="0" cy="-12" rx="12" ry="9" fill="#f6f1e7" /> <ellipse cx="4" cy="-12" rx="7" ry="4.5" fill="#8fcbe0" />
-     <g class="look"><circle cx="-8" cy="-22" r="7.5" fill="#f6f1e7" /><path d="M-8 -29 Q-5 -35 -2 -33 M-9 -29 Q-9 -35 -6 -37" stroke="#8fcbe0" stroke-width="1.8" fill="none" stroke-linecap="round" /><polygon points="-14,-24 -21,-21 -14,-19" fill="#e8c27a" /><circle cx="-10.5" cy="-23.5" r="1.4" fill="#2a1d14" /></g>
-     <path d="M-14 -15.5 Q-8 -12 -1 -16 M-3 -14 L0 -6" stroke="#c93a2e" stroke-width="3.4" fill="none" stroke-linecap="round" />
-    </g>
-   </g>
-  </svg>
-  <!-- Koppies voor in de gondels -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-   <clipPath id="ruit"><rect x="6" y="9" width="24" height="12" rx="1.5" /></clipPath>
-   <symbol id="eekhoorn" viewBox="0 0 20 20"><path d="M3.5 9 L3 0.5 L9 5 Z M16.5 9 L17 0.5 L11 5 Z" fill="#8f4320" /><circle cx="10" cy="11" r="7.5" fill="#c46a35" /><ellipse cx="10" cy="14.5" rx="4.6" ry="3.4" fill="#f6e3c8" /><circle cx="7" cy="10" r="1.3" fill="#2a1d14" /><circle cx="13" cy="10" r="1.3" fill="#2a1d14" /><ellipse cx="10" cy="13" rx="1.2" ry="0.9" fill="#2a1d14" /></symbol>
-   <symbol id="schaap" viewBox="0 0 20 20"><path d="M4 9 Q-1 9 1 14 M16 9 Q21 9 19 14" stroke="#b79a63" stroke-width="2.4" fill="none" stroke-linecap="round" /><ellipse cx="10" cy="12" rx="5.6" ry="7" fill="#1d1a1a" /><g fill="#fffdf7" stroke="#d9cdb4" stroke-width="0.5"><circle cx="5.5" cy="6.5" r="3.4" /><circle cx="14.5" cy="6.5" r="3.4" /><circle cx="10" cy="4.8" r="4" /></g><circle cx="7.8" cy="11" r="1.3" fill="#f6f1e7" /><circle cx="12.2" cy="11" r="1.3" fill="#f6f1e7" /></symbol>
-   <symbol id="ree" viewBox="0 0 20 20"><ellipse cx="3.6" cy="6.5" rx="2.2" ry="4.6" fill="#8a5530" transform="rotate(-38 3.6 6.5)" /><ellipse cx="16.4" cy="6.5" rx="2.2" ry="4.6" fill="#8a5530" transform="rotate(38 16.4 6.5)" /><ellipse cx="10" cy="11.5" rx="6" ry="7.5" fill="#a86b3c" /><ellipse cx="10" cy="16" rx="3.4" ry="2.8" fill="#f6e3c8" /><circle cx="7" cy="10.5" r="1.3" fill="#2a1d14" /><circle cx="13" cy="10.5" r="1.3" fill="#2a1d14" /><ellipse cx="10" cy="15" rx="1.5" ry="1" fill="#2a1d14" /></symbol>
-   <symbol id="koe" viewBox="0 0 20 20"><path d="M5 6 Q1 5 2 0.5 M15 6 Q19 5 18 0.5" stroke="#b79a63" stroke-width="2" fill="none" stroke-linecap="round" /><ellipse cx="10" cy="11" rx="6.8" ry="8" fill="#4a2a1c" /><ellipse cx="10" cy="16" rx="5" ry="3.4" fill="#b08a6e" /><circle cx="7" cy="9.5" r="1.3" fill="#f6f1e7" /><circle cx="13" cy="9.5" r="1.3" fill="#f6f1e7" /><circle cx="8.2" cy="16" r="0.8" fill="#2a1d14" /><circle cx="11.8" cy="16" r="0.8" fill="#2a1d14" /></symbol>
-   <symbol id="steenbok" viewBox="0 0 20 20"><path d="M7.5 6 Q3 3 4 -2 M12.5 6 Q17 3 16 -2" stroke="#3b3128" stroke-width="2.6" fill="none" stroke-linecap="round" /><ellipse cx="10" cy="11.5" rx="5.8" ry="7.5" fill="#8a7a6a" /><ellipse cx="10" cy="16" rx="3.4" ry="2.6" fill="#cbbfae" /><circle cx="7.2" cy="10.5" r="1.3" fill="#2a1d14" /><circle cx="12.8" cy="10.5" r="1.3" fill="#2a1d14" /><path d="M8 18.5 L10 21 L12 18.5 Z" fill="#5c5044" /></symbol>
-  </svg>
-  <!-- Gondelbaan: gondels en kerstballen rijden samen mee -->
-  <div class="gondola-track" aria-hidden="true">
-   <div class="cable"></div>
-   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#c93a2e;--dur:30s;--delay:0s;--peek:-1.7s">
-    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
-    <g clip-path="url(#ruit)"><g class="passenger"><use href="#eekhoorn" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#c46a35" />
-   </svg>
-   <div class="rider" style="--dur:30s;--delay:-2.5s;--sw:5.5s;--sdelay:-0.5s;width:30px">
-    <div class="bauble" style="width:100%">
-     <svg viewBox="0 0 30 40" aria-hidden="true">
-      <line x1="15" y1="0" x2="15" y2="8" stroke="rgba(246,241,231,0.6)" stroke-width="1.2" /><rect x="12" y="6" width="6" height="4" rx="1" fill="#e8c27a" /><circle cx="15" cy="25" r="14" fill="#e8c27a" /><ellipse cx="10" cy="19" rx="3.5" ry="5.5" fill="#f6f1e7" fill-opacity="0.35" transform="rotate(-20 10 19)" /><path d="M9 25 H21" stroke="#f6f1e7" stroke-opacity="0.35" stroke-width="1" />
-     </svg>
-    </div>
-   </div>
-   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#e8c27a;--dur:30s;--delay:-5s;--peek:-3.4s">
-    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
-    <g clip-path="url(#ruit)"><g class="passenger"><use href="#schaap" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#1d1a1a" />
-   </svg>
-   <div class="rider" style="--dur:30s;--delay:-7.5s;--sw:6.5s;--sdelay:-1.5s;width:26px">
-    <div class="bauble" style="width:100%">
-     <svg viewBox="0 0 30 40" aria-hidden="true">
-      <line x1="15" y1="0" x2="15" y2="8" stroke="rgba(246,241,231,0.6)" stroke-width="1.2" /><rect x="12" y="6" width="6" height="4" rx="1" fill="#e8c27a" /><circle cx="15" cy="25" r="14" fill="#8fcbe0" /><ellipse cx="10" cy="19" rx="3.5" ry="5.5" fill="#f6f1e7" fill-opacity="0.35" transform="rotate(-20 10 19)" /><path d="M9 25 H21" stroke="#f6f1e7" stroke-opacity="0.35" stroke-width="1" />
-     </svg>
-    </div>
-   </div>
-   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#8fcbe0;--dur:30s;--delay:-10s;--peek:-5.1s">
-    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
-    <g clip-path="url(#ruit)"><g class="passenger"><use href="#ree" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#a86b3c" />
-   </svg>
-   <div class="rider" style="--dur:30s;--delay:-12.5s;--sw:5s;--sdelay:-2s;width:28px">
-    <div class="bauble" style="width:100%">
-     <svg viewBox="0 0 30 40" aria-hidden="true">
-      <line x1="15" y1="0" x2="15" y2="8" stroke="rgba(246,241,231,0.6)" stroke-width="1.2" /><rect x="12" y="6" width="6" height="4" rx="1" fill="#e8c27a" /><circle cx="15" cy="25" r="14" fill="#c93a2e" /><ellipse cx="10" cy="19" rx="3.5" ry="5.5" fill="#f6f1e7" fill-opacity="0.35" transform="rotate(-20 10 19)" /><path d="M9 25 H21" stroke="#f6f1e7" stroke-opacity="0.35" stroke-width="1" />
-     </svg>
-    </div>
-   </div>
-   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#ff8a7a;--dur:30s;--delay:-15s;--peek:-6.8s">
-    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
-    <g clip-path="url(#ruit)"><g class="passenger"><use href="#eekhoorn" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#c46a35" />
-   </svg>
-   <div class="rider" style="--dur:30s;--delay:-17.5s;--sw:7s;--sdelay:-3s;width:26px">
-    <div class="bauble" style="width:100%">
-     <svg viewBox="0 0 30 40" aria-hidden="true">
-      <line x1="15" y1="0" x2="15" y2="8" stroke="rgba(246,241,231,0.6)" stroke-width="1.2" /><rect x="12" y="6" width="6" height="4" rx="1" fill="#e8c27a" /><circle cx="15" cy="25" r="14" fill="#ff8a7a" /><ellipse cx="10" cy="19" rx="3.5" ry="5.5" fill="#f6f1e7" fill-opacity="0.35" transform="rotate(-20 10 19)" /><path d="M9 25 H21" stroke="#f6f1e7" stroke-opacity="0.35" stroke-width="1" />
-     </svg>
-    </div>
-   </div>
-   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#f6f1e7;--dur:30s;--delay:-20s;--peek:-8.5s">
-    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
-    <g clip-path="url(#ruit)"><g class="passenger"><use href="#koe" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#4a2a1c" />
-   </svg>
-   <div class="rider" style="--dur:30s;--delay:-22.5s;--sw:6s;--sdelay:-1s;width:30px">
-    <div class="bauble" style="width:100%">
-     <svg viewBox="0 0 30 40" aria-hidden="true">
-      <line x1="15" y1="0" x2="15" y2="8" stroke="rgba(246,241,231,0.6)" stroke-width="1.2" /><rect x="12" y="6" width="6" height="4" rx="1" fill="#e8c27a" /><circle cx="15" cy="25" r="14" fill="#e8c27a" /><ellipse cx="10" cy="19" rx="3.5" ry="5.5" fill="#f6f1e7" fill-opacity="0.35" transform="rotate(-20 10 19)" /><path d="M9 25 H21" stroke="#f6f1e7" stroke-opacity="0.35" stroke-width="1" />
-     </svg>
-    </div>
-   </div>
-   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#7fb88f;--dur:30s;--delay:-25s;--peek:-10.2s">
-    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
-    <g clip-path="url(#ruit)"><g class="passenger"><use href="#steenbok" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#8a7a6a" />
-   </svg>
-   <div class="rider" style="--dur:30s;--delay:-27.5s;--sw:6.2s;--sdelay:-2.5s;width:24px">
-    <div class="bauble" style="width:100%">
-     <svg viewBox="0 0 30 40" aria-hidden="true">
-      <line x1="15" y1="0" x2="15" y2="8" stroke="rgba(246,241,231,0.6)" stroke-width="1.2" /><rect x="12" y="6" width="6" height="4" rx="1" fill="#e8c27a" /><circle cx="15" cy="25" r="14" fill="#8fcbe0" /><ellipse cx="10" cy="19" rx="3.5" ry="5.5" fill="#f6f1e7" fill-opacity="0.35" transform="rotate(-20 10 19)" /><path d="M9 25 H21" stroke="#f6f1e7" stroke-opacity="0.35" stroke-width="1" />
-     </svg>
-    </div>
-   </div>
-  </div>
-  <!-- Pistes -->
-  <div class="piste-l" aria-hidden="true">
-   <svg viewBox="0 0 300 1446" preserveAspectRatio="none" aria-hidden="true">
-    <polygon points="0,0 300,0 226,1446 0,1446" fill="#f6f1e7" fill-opacity="0.08" /> <polygon points="300,0 226,1446 236,1446 310,0" fill="#f6f1e7" fill-opacity="0.12" />
-   </svg>
-  </div>
-  <div class="piste-r" aria-hidden="true">
-   <svg viewBox="0 0 300 1446" preserveAspectRatio="none" aria-hidden="true">
-    <polygon points="0,0 300,0 226,1446 0,1446" fill="#f6f1e7" fill-opacity="0.08" /> <polygon points="300,0 226,1446 236,1446 310,0" fill="#f6f1e7" fill-opacity="0.12" />
-   </svg>
-  </div>
-  <main>
-   <section class="card">
-    <!-- Proost-glazen -->
-    <div class="toast" aria-hidden="true">
-     <svg class="steam" viewBox="0 0 120 40" width="120" height="40" style="position:absolute;top:-6px;left:50%;margin-left:-60px">
-      <path d="M42 36 Q36 26 42 18 T42 2" /> <path d="M60 36 Q54 26 60 18 T60 2" /> <path d="M78 36 Q72 26 78 18 T78 2" />
-     </svg>
-     <svg class="glass left" viewBox="0 0 46 84">
-      <path d="M8 6 H38 Q40 36 23 46 Q6 36 8 6 Z" fill="rgba(201,58,46,0.85)" stroke="#f6f1e7" stroke-width="1.5" /> <path d="M23 46 V74" stroke="#f6f1e7" stroke-width="1.5" /> <path d="M12 76 H34" stroke="#f6f1e7" stroke-width="1.5" stroke-linecap="round" /> <path d="M12 12 Q13 24 16 32" stroke="#ffd98a" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7" />
-     </svg>
-     <svg class="glass right" viewBox="0 0 46 84">
-      <path d="M8 6 H38 Q40 36 23 46 Q6 36 8 6 Z" fill="rgba(201,58,46,0.85)" stroke="#f6f1e7" stroke-width="1.5" /> <path d="M23 46 V74" stroke="#f6f1e7" stroke-width="1.5" /> <path d="M12 76 H34" stroke="#f6f1e7" stroke-width="1.5" stroke-linecap="round" /> <path d="M12 12 Q13 24 16 32" stroke="#ffd98a" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7" />
-     </svg>
-     <svg class="spark" viewBox="0 0 92 92">
-      <g stroke="#ffd98a" stroke-width="2.5" stroke-linecap="round">
-       <line x1="46" y1="6" x2="46" y2="20" /> <line x1="46" y1="72" x2="46" y2="86" /> <line x1="6" y1="46" x2="20" y2="46" /> <line x1="72" y1="46" x2="86" y2="46" /> <line x1="18" y1="18" x2="28" y2="28" /> <line x1="64" y1="64" x2="74" y2="74" /> <line x1="74" y1="18" x2="64" y2="28" /> <line x1="18" y1="74" x2="28" y2="64" />
-      </g>
-     </svg>
-    </div>
-    <p class="eyebrow">Après-ski kerstborrel</p>
-    <h1>Langste
-     <br>
-     Nacht<span>borrel</span></h1>
-    <p class="lead">In deze donkere dagen nodigen wij jullie graag uit om bij te kletsen over het afgelopen jaar. De borrel is buiten, dus kleed je warm. Wij zorgen voor een lekker warm drankje tegen de kou!</p>
-    <ul class="menu" aria-label="Wat we serveren">
-     <li>Warme Punch</li>
-     <li>Thee</li>
-    </ul>
-    <dl class="details">
-     <div class="row">
-      <dt>Datum</dt>
-      <dd>21 december</dd>
-     </div>
-     <div class="row">
-      <dt>Tijd</dt>
-      <dd>Vanaf 15:30 uur</dd>
-     </div>
-     <div class="row">
-      <dt>Locatie</dt>
-      <dd>Chalet Denos, onder de school</dd>
-     </div>
+<body>
+<!-- Gedeelde tekeningen -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="nacht" width="96" height="118" patternUnits="userSpaceOnUse">
+      <rect width="96" height="118" fill="#1b1445"/>
+      <g fill="#ffe9b0"><circle cx="9" cy="14" r="1.2"/><circle cx="31" cy="47" r="1.6"/><circle cx="58" cy="22" r="1"/><circle cx="82" cy="66" r="1.5"/><circle cx="47" cy="88" r="1.1"/><circle cx="14" cy="97" r="1.6"/><circle cx="73" cy="105" r="1"/><circle cx="88" cy="9" r="1.3"/><circle cx="66" cy="54" r=".9"/><circle cx="4" cy="64" r="1"/></g>
+    </pattern>
+  </defs>
+  <symbol id="den" viewBox="0 0 100 150">
+    <rect x="45" y="128" width="10" height="22" fill="#3b2233"/>
+    <path d="M50 2 L72 44 H64 L84 86 H74 L98 132 H2 L26 86 H16 L36 44 H28 Z" fill="currentColor"/>
+    <path d="M50 2 L72 44 H64 L84 86 H74 L98 132 H56 L48 86 L54 60 Z" fill="#fff" fill-opacity=".13"/>
+    <path d="M50 2 L72 44 Q64 38 60 46 Q54 34 47 45 Q40 37 28 44 Z M36 60 L28 77 Q35 70 41 76 Q44 66 46 58 Z M64 60 L84 86 Q75 78 69 87 Q62 76 56 84 Q58 68 64 60 Z M26 100 L9 125 Q19 116 27 124 Q33 112 33 102 Z M74 100 L98 132 Q87 122 79 131 Q70 119 62 128 Q64 108 74 100 Z" fill="#fff" fill-opacity=".9"/>
+  </symbol>
+  <symbol id="eekhoorn" viewBox="0 0 20 20"><path d="M3.5 9 L3 .5 L9 5 Z M16.5 9 L17 .5 L11 5 Z" fill="#8f4320"/><circle cx="10" cy="11" r="7.5" fill="#c46a35"/><ellipse cx="10" cy="14.5" rx="4.6" ry="3.4" fill="#f6e3c8"/><circle cx="7" cy="10" r="1.3" fill="#2a1d14"/><circle cx="13" cy="10" r="1.3" fill="#2a1d14"/><ellipse cx="10" cy="13" rx="1.2" ry=".9" fill="#2a1d14"/></symbol>
+  <symbol id="wolkop" viewBox="0 0 20 20"><path d="M4 9 Q-1 9 1 14 M16 9 Q21 9 19 14" stroke="#b79a63" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="10" cy="12" rx="5.6" ry="7" fill="#1d1a1a"/><g fill="#fffdf7" stroke="#d9cdb4" stroke-width=".5"><circle cx="5.5" cy="6.5" r="3.4"/><circle cx="14.5" cy="6.5" r="3.4"/><circle cx="10" cy="4.8" r="4"/></g><circle cx="7.8" cy="11" r="1.3" fill="#f6f1e7"/><circle cx="12.2" cy="11" r="1.3" fill="#f6f1e7"/></symbol>
+  <symbol id="ree" viewBox="0 0 20 20"><ellipse cx="3.6" cy="6.5" rx="2.2" ry="4.6" fill="#8a5530" transform="rotate(-38 3.6 6.5)"/><ellipse cx="16.4" cy="6.5" rx="2.2" ry="4.6" fill="#8a5530" transform="rotate(38 16.4 6.5)"/><ellipse cx="10" cy="11.5" rx="6" ry="7.5" fill="#a86b3c"/><ellipse cx="10" cy="16" rx="3.4" ry="2.8" fill="#f6e3c8"/><circle cx="7" cy="10.5" r="1.3" fill="#2a1d14"/><circle cx="13" cy="10.5" r="1.3" fill="#2a1d14"/><ellipse cx="10" cy="15" rx="1.5" ry="1" fill="#2a1d14"/></symbol>
+  <symbol id="steenbok" viewBox="0 -3 20 23"><path d="M7.5 6 Q3 3 4 -2 M12.5 6 Q17 3 16 -2" stroke="#3b3128" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="10" cy="11.5" rx="5.8" ry="7.5" fill="#8a7a6a"/><ellipse cx="10" cy="16" rx="3.4" ry="2.6" fill="#cbbfae"/><circle cx="7.2" cy="10.5" r="1.3" fill="#2a1d14"/><circle cx="12.8" cy="10.5" r="1.3" fill="#2a1d14"/></symbol>
+</svg>
+
+<main class="wereld" id="wereld">
+  <header class="top" id="top">
+    <div class="lucht"></div>
+    <div class="zon"></div>
+    <svg class="decor" id="bergen" aria-hidden="true"></svg>
+    <div class="schemer" id="schemer"></div>
+    <p class="kop">Après-ski kerstborrel</p>
+    <h1 class="titel" id="titel">
+      <span class="sr">Langste Nachtborrel</span>
+      <svg class="woord" id="letters1" aria-hidden="true"></svg>
+      <span class="kabelbaan" id="kabelbaan" aria-hidden="true"></span>
+      <svg class="woord" id="letters2" aria-hidden="true"></svg>
+    </h1>
+    <div class="wijzer" id="wijzer"><dl>
+      <div class="bord"><dt>Datum</dt><dd>21 december</dd></div>
+      <div class="bord"><dt>Tijd</dt><dd>Vanaf 15:30 uur</dd></div>
+      <div class="bord"><dt>Locatie</dt><dd>Chalet Denos, onder&nbsp;de&nbsp;school</dd></div>
     </dl>
-    <div class="rsvp">
-     <p class="rsvp-label">Laat even weten of je erbij bent</p>
-     <label class="count-row">Wat is je naam? <input id="name" type="text" autocomplete="name" maxlength="100" required></label>
-     <label class="count-row">Met hoeveel personen kom je? <select id="count" aria-label="Aantal personen"> <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option> <option value="4">4</option><option value="5">5</option><option value="6">6</option> </select> </label>
-     <div class="buttons">
-      <button class="primary" id="yes" type="button">Jaa 🥂</button> <button id="no" type="button">Helaas kan ik niet 🥺</button>
-     </div>
-     <p class="thanks" id="thanks" role="status"></p>
+      <p class="nachtjes" id="nachtjes"></p></div>
+    <a class="knop naar-pas" id="naarPas" href="#pas">Laat even weten of je erbij bent</a>
+  </header>
+
+  <section class="helling" id="helling1">
+    <svg class="rand" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 64 V30 C60 4 120 8 190 30 C270 54 330 40 400 10 V64 Z" fill="#6d5cbb"/><path d="M0 30 C60 4 120 8 190 30 C270 54 330 40 400 10" fill="none" stroke="#a99be6" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+    <svg class="decor bos" aria-hidden="true"></svg>
+    <div class="inhoud verhaal" id="verhaal">
+      <p class="intro">In deze donkere dagen nodigen wij jullie graag uit om bij te kletsen over het afgelopen jaar. De borrel is buiten, dus kleed je warm. Wij zorgen voor een lekker warm drankje tegen de kou!</p>
+      <ul class="schenk" aria-label="Wat we serveren">
+        <li>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <g class="damp"><path d="M40 34 Q32 24 40 14 T40 -6"/><path d="M58 32 Q50 22 58 12 T58 -8"/><path d="M76 34 Q68 24 76 14 T76 -6"/></g>
+            <ellipse cx="58" cy="112" rx="50" ry="7" fill="#2f2578" fill-opacity=".5"/>
+            <path d="M86 56 H98 Q108 56 108 68 V76 Q108 88 96 88 H86" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="7"/>
+            <path d="M24 42 H92 L88 102 Q87 110 79 110 H37 Q29 110 28 102 Z" fill="#fff" fill-opacity=".28"/>
+            <path d="M28 54 H88 L85 100 Q84 105 79 105 H37 Q32 105 31 100 Z" fill="#c9202f"/>
+            <path d="M28 54 H88 L87.4 63 H28.6 Z" fill="#f0493f"/>
+            <path d="M74 60 L96 22" stroke="#8a4b22" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="46" cy="72" r="14" fill="#ffb030"/><circle cx="46" cy="72" r="11" fill="#ffd27d"/><path d="M46 61 V83 M35 72 H57 M38 64 L54 80 M54 64 L38 80" stroke="#ffb030" stroke-width="2"/>
+            <circle cx="70" cy="88" r="4" fill="#7c0f1e"/><circle cx="58" cy="95" r="3.4" fill="#7c0f1e"/>
+            <path d="M32 48 L35 96" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+          </svg>Warme Punch</li>
+        <li>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <g class="damp"><path d="M40 38 Q32 28 40 18 T40 -2"/><path d="M58 36 Q50 26 58 16 T58 -4"/><path d="M76 38 Q68 28 76 18 T76 -2"/></g>
+            <ellipse cx="58" cy="112" rx="50" ry="7" fill="#2f2578" fill-opacity=".5"/>
+            <path d="M88 60 H98 Q109 60 109 72 V78 Q109 91 96 91 H88" fill="none" stroke="#f7ecd8" stroke-width="8"/>
+            <path d="M22 48 H92 V98 Q92 110 80 110 H34 Q22 110 22 98 Z" fill="#f7ecd8"/><path d="M74 48 H92 V98 Q92 110 80 110 H66 Q76 106 76 92 Z" fill="#d9c8d6"/>
+            <ellipse cx="57" cy="48" rx="35" ry="7.5" fill="#2b5fa8"/><ellipse cx="57" cy="49" rx="30" ry="5" fill="#a5561d"/>
+            <path d="M32 52 Q28 66 34 74" stroke="#8b80b8" stroke-width="2" fill="none"/><path d="M26 74 H44 V92 L35 98 L26 92 Z" fill="#17988f"/><path d="M35 80 q6 1 4 9 q-8 0 -4 -9 Z" fill="#fff"/>
+            <path d="M60 72 l5 8 h-10 Z M60 79 l7 10 h-14 Z" fill="#2b5fa8"/>
+          </svg>Thee</li>
+      </ul>
+      <p class="gastheren">JW, Ivette, Sanne, Berend en Alex</p>
     </div>
-    <p class="sign"><strong>JW, Ivette, Sanne, Berend en Alex</strong></p>
-   </section>
-  </main>
-  <!-- Dieren uit Grächen: steenbok, gems, hert, Eringer koe, zwartneusschapen en marmot -->
-  <div class="animal ibex" aria-hidden="true">
-   <svg viewBox="0 0 100 90">
-    <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#8a7a6a" /> <polygon points="68,46 76,22 86,22 80,50" fill="#8a7a6a" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#8a7a6a" transform="rotate(-20 86 20)" /> <circle class="blink" style="--delay:-4s" cx="88" cy="19" r="1.5" fill="#1a110b" /> <ellipse class="ear" style="--delay:-4s" cx="76" cy="18" rx="5.5" ry="2.6" fill="#73655a" /> <polygon points="23,44 17,40 22,52" fill="#8a7a6a" /> <path d="M82 18 Q96 14 90 -2 Q78 2 80 16" stroke="#3b3128" stroke-width="3" fill="none" stroke-linecap="round" />
-   </svg>
-  </div>
-  <div class="animal chamois" aria-hidden="true">
-   <svg viewBox="0 0 100 90">
-    <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#5b3a26" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#5b3a26" /> <polygon points="68,46 76,22 86,22 80,50" fill="#5b3a26" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#5b3a26" transform="rotate(-20 86 20)" /> <circle class="blink" style="--delay:-2.5s" cx="88" cy="19" r="1.5" fill="#1a110b" /> <ellipse class="ear" style="--delay:-2.5s" cx="76" cy="18" rx="5.5" ry="2.6" fill="#47291a" /> <polygon points="23,44 17,40 22,52" fill="#5b3a26" /> <path d="M82 17 Q78 6 86 4" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round" /><path d="M88 16 Q87 6 93 4" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round" />
-   </svg>
-  </div>
-  <div class="animal deer" aria-hidden="true">
-   <svg viewBox="0 0 100 90">
-    <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#a86b3c" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#a86b3c" /> <polygon points="68,46 76,22 86,22 80,50" fill="#a86b3c" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#a86b3c" transform="rotate(-20 86 20)" /> <circle class="blink" style="--delay:-1s" cx="88" cy="19" r="1.5" fill="#1a110b" /> <ellipse class="ear" style="--delay:-1s" cx="76" cy="18" rx="5.5" ry="2.6" fill="#8a5530" /> <polygon points="23,44 17,40 22,52" fill="#a86b3c" /> <path d="M84 16 L80 4 M82 10 L76 6 M84 16 L90 6 M86 10 L95 8" stroke="#5b3a26" stroke-width="2" fill="none" stroke-linecap="round" />
-   </svg>
-  </div>
-  <div class="animal cow" aria-hidden="true">
-   <svg viewBox="0 0 124 90">
-    <ellipse cx="58" cy="87" rx="46" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <path d="M19 38 Q9 50 13 64" stroke="#3b2116" stroke-width="3" fill="none" stroke-linecap="round" /><ellipse cx="13" cy="67" rx="3" ry="5" fill="#1a110b" /> <rect x="24" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="24" y="80" width="9" height="5" rx="1" fill="#1a110b" /><rect x="36" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="36" y="80" width="9" height="5" rx="1" fill="#1a110b" /><rect x="68" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="68" y="80" width="9" height="5" rx="1" fill="#1a110b" /><rect x="80" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="80" y="80" width="9" height="5" rx="1" fill="#1a110b" />
-    <ellipse cx="53" cy="45" rx="36" ry="18" fill="#5a3321" /> <ellipse cx="79" cy="42" rx="18" ry="19" fill="#5a3321" /> <text x="48" y="51" text-anchor="middle" font-family="League Spartan, Arial, sans-serif" font-weight="800" font-size="17" fill="#f6f1e7" fill-opacity="0.85">21</text>
-    <g class="head">
-     <path d="M99 22 Q94 12 101 6 M108 22 Q116 14 112 5" stroke="#f0e2c4" stroke-width="4" fill="none" stroke-linecap="round" /> <ellipse class="ear" style="--delay:-3s" cx="92" cy="28" rx="7" ry="3.4" fill="#3b2116" /> <ellipse cx="104" cy="33" rx="11" ry="14" fill="#5a3321" transform="rotate(-18 104 33)" /> <ellipse class="jaw" cx="110" cy="43" rx="8" ry="6" fill="#b08a6e" /> <circle cx="113" cy="42" r="1.2" fill="#2a1d14" /> <circle class="blink" style="--delay:-2s" cx="105" cy="29" r="2" fill="#f6f1e7" />
-     <path d="M82 52 Q91 60 100 48" stroke="#c93a2e" stroke-width="5" fill="none" stroke-linecap="round" />
-     <g class="bell"><circle cx="91" cy="74" r="3" fill="#9a7434" /><path d="M86 57 H96 L101 73 H81 Z" fill="#e8c27a" stroke="#9a7434" stroke-width="1" stroke-linejoin="round" /></g>
-    </g>
-   </svg>
-  </div>
-  <div class="animal sheep" aria-hidden="true">
-   <svg viewBox="0 0 100 90" style="transform:scaleX(-1)">
-    <ellipse cx="50" cy="87" rx="36" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="27" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="27" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="27" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="38" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="38" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="38" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="56" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="56" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="56" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="66" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="66" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="66" y="80" width="7" height="5" rx="1" fill="#1d1a1a" />
-    <g fill="#f6f1e7"><circle cx="17" cy="48" r="6" /><circle cx="29" cy="44" r="14" /><circle cx="44" cy="37" r="15" /><circle cx="59" cy="39" r="15" /><circle cx="69" cy="48" r="12" /><circle cx="33" cy="54" r="13" /><circle cx="50" cy="55" r="14" /><circle cx="63" cy="56" r="11" /></g> <path d="M26 42 q5 -6 9 0 M42 34 q5 -6 9 0 M38 52 q5 -6 9 0 M56 46 q5 -6 9 0" stroke="#d3c8b3" stroke-width="2" fill="none" stroke-linecap="round" />
-    <g class="head">
-     <ellipse class="jaw" cx="90" cy="50" rx="5.5" ry="4" fill="#1d1a1a" /> <ellipse cx="84" cy="40" rx="9" ry="13" fill="#1d1a1a" transform="rotate(-24 84 40)" /> <ellipse class="ear" style="--delay:-1.4s" cx="70" cy="40" rx="7" ry="3" fill="#1d1a1a" /> <g fill="#f6f1e7"><circle cx="73" cy="30" r="6" /><circle cx="80" cy="26" r="7" /><circle cx="87" cy="29" r="5" /></g> <path d="M76 32 q-9 0 -8 7 q2 6 8 3" stroke="#cdb58a" stroke-width="3.6" fill="none" stroke-linecap="round" /> <circle class="blink" style="--delay:-1.4s" cx="86" cy="38" r="2" fill="#f6f1e7" />
-     <path class="breath" style="animation-delay:-1.4s" d="M98 46 q4 -3 3 -7" />
-    </g>
-   </svg>
-  </div>
-  <div class="animal sheep two" aria-hidden="true">
-   <svg viewBox="0 0 100 90">
-    <ellipse cx="50" cy="87" rx="36" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="27" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="27" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="27" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="38" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="38" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="38" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="56" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="56" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="56" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="66" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="66" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="66" y="80" width="7" height="5" rx="1" fill="#1d1a1a" />
-    <g fill="#f6f1e7"><circle cx="17" cy="48" r="6" /><circle cx="29" cy="44" r="14" /><circle cx="44" cy="37" r="15" /><circle cx="59" cy="39" r="15" /><circle cx="69" cy="48" r="12" /><circle cx="33" cy="54" r="13" /><circle cx="50" cy="55" r="14" /><circle cx="63" cy="56" r="11" /></g> <path d="M26 42 q5 -6 9 0 M42 34 q5 -6 9 0 M38 52 q5 -6 9 0 M56 46 q5 -6 9 0" stroke="#d3c8b3" stroke-width="2" fill="none" stroke-linecap="round" />
-    <g class="head">
-     <ellipse class="jaw" cx="90" cy="50" rx="5.5" ry="4" fill="#1d1a1a" /> <ellipse cx="84" cy="40" rx="9" ry="13" fill="#1d1a1a" transform="rotate(-24 84 40)" /> <ellipse class="ear" style="--delay:-3s" cx="70" cy="40" rx="7" ry="3" fill="#1d1a1a" /> <g fill="#f6f1e7"><circle cx="73" cy="30" r="6" /><circle cx="80" cy="26" r="7" /><circle cx="87" cy="29" r="5" /></g> <path d="M76 32 q-9 0 -8 7 q2 6 8 3" stroke="#cdb58a" stroke-width="3.6" fill="none" stroke-linecap="round" /> <circle class="blink" style="--delay:-3s" cx="86" cy="38" r="2" fill="#f6f1e7" />
-     <path class="breath" style="animation-delay:-3s" d="M98 46 q4 -3 3 -7" />
-    </g>
-   </svg>
-  </div>
-  <div class="animal marmot" aria-hidden="true">
-   <svg viewBox="0 0 100 86">
-    <clipPath id="holletje"><path d="M0 -30 H100 V66 H73 A23 7 0 0 1 27 66 H0 Z" /></clipPath>
-    <ellipse cx="50" cy="74" rx="48" ry="12" fill="#e4ebe2" /> <ellipse cx="50" cy="66" rx="23" ry="7" fill="#0f241c" />
-    <g clip-path="url(#holletje)"><g class="body">
-     <ellipse cx="50" cy="60" rx="17" ry="26" fill="#a5774b" /> <ellipse cx="50" cy="62" rx="10" ry="20" fill="#d8b384" /> <circle cx="38" cy="21" r="4" fill="#7d5633" /><circle cx="62" cy="21" r="4" fill="#7d5633" /> <circle cx="50" cy="30" r="14" fill="#a5774b" /> <ellipse cx="50" cy="36" rx="8" ry="6" fill="#d8b384" /> <ellipse cx="50" cy="33" rx="2.6" ry="1.8" fill="#2a1d14" /> <rect x="48" y="38" width="4" height="4" rx="0.8" fill="#f6f1e7" />
-     <path class="shut" d="M41 28 q3 3 6 0 M53 28 q3 3 6 0" stroke="#2a1d14" stroke-width="1.8" fill="none" stroke-linecap="round" /> <g class="open" fill="#2a1d14"><circle cx="44" cy="28" r="2.2" /><circle cx="56" cy="28" r="2.2" /></g>
-     <ellipse cx="39" cy="50" rx="3.6" ry="6" fill="#7d5633" transform="rotate(-25 39 50)" /><ellipse cx="61" cy="50" rx="3.6" ry="6" fill="#7d5633" transform="rotate(25 61 50)" />
-     <path d="M37 20 Q45 2 62 6 Q74 9 75 22 Q68 13 62 20 Z" fill="#c93a2e" /><path d="M37 20.5 Q50 14 63 20.5" stroke="#f6f1e7" stroke-width="5" fill="none" stroke-linecap="round" /><circle cx="75" cy="24" r="4" fill="#f6f1e7" />
-    </g></g>
-    <g class="zzz"><text x="70" y="36">z</text><text x="70" y="36">z</text><text x="70" y="36">z</text></g>
-   </svg>
-  </div>
-  <!-- Chalet Denos en kampvuur -->
-  <div class="chalet" aria-hidden="true">
-   <svg viewBox="0 0 120 116">
-    <ellipse cx="60" cy="108" rx="58" ry="6" fill="#f6f1e7" fill-opacity="0.5" /> <rect x="20" y="52" width="70" height="46" fill="#8a5a34" />
-    <g stroke="#6e4327" stroke-width="1.2" opacity="0.55">
-     <line x1="20" y1="60" x2="90" y2="60" /><line x1="20" y1="70" x2="90" y2="70" /> <line x1="20" y1="90" x2="90" y2="90" />
-    </g>
-    <rect x="72" y="22" width="9" height="22" fill="#5b3a26" /> <polygon points="10,56 55,16 100,56" fill="#5b3a26" /> <polygon points="30,38 55,16 80,38 74,36 55,22 36,36" fill="#f6f1e7" /> <rect x="25" y="56" width="60" height="15" rx="2" fill="#e8c27a" stroke="#6e4327" stroke-width="1" /> <text x="55" y="67.5" text-anchor="middle" font-family="League Spartan, Arial, sans-serif" font-weight="800" font-size="11.5" fill="#2a1d14">Denos</text> <rect x="31" y="80" width="16" height="12" fill="#ffd98a" /> <rect x="67" y="80" width="16" height="12" fill="#ffd98a" /> <rect x="50" y="82" width="14" height="16" fill="#3b2418" />
-   </svg>
-  </div>
-  <!-- Kampvuur met pot gluhwein -->
-  <div class="campfire" aria-hidden="true">
-   <svg viewBox="0 0 90 100">
-    <ellipse cx="45" cy="96" rx="40" ry="4" fill="#f6f1e7" fill-opacity="0.45" />
-    <g class="steam">
-     <path d="M36 44 Q32 36 38 28 T36 12" /> <path d="M45 42 Q41 34 47 26 T45 10" /> <path d="M54 44 Q50 36 56 28 T54 12" />
-    </g>
-    <rect x="22" y="50" width="46" height="24" rx="10" fill="#3a2f2a" /> <ellipse cx="45" cy="51" rx="22" ry="4" fill="#8a1f24" /> <rect x="17" y="47" width="56" height="5" rx="2.5" fill="#4d4039" /> <rect x="10" y="84" width="70" height="6" rx="3" fill="#5b3a26" transform="rotate(-6 45 87)" /> <rect x="10" y="90" width="70" height="6" rx="3" fill="#4a2f20" transform="rotate(5 45 93)" />
-    <g transform="translate(45 86) scale(0.6) translate(-45 -86)">
-     <path class="flame" d="M26 86 Q22 74 32 68 Q30 78 38 80 Q40 68 46 62 Q45 76 53 79 Q58 70 64 68 Q62 80 68 86 Z" fill="#ff8a3d" /> <path class="flame b" d="M35 86 Q33 80 40 76 Q40 82 45 83 Q48 77 52 74 Q51 82 56 86 Z" fill="#ffd98a" /> <path class="flame c" d="M18 88 Q14 80 20 76 Q22 82 26 82 Q28 78 31 74 Q31 84 34 88 Z" fill="#ffb347" opacity="0.9" />
-    </g>
-   </svg>
-  </div>
-  <!-- Sneeuwkanonnen -->
-  <div class="cannon left" id="cannonL" aria-hidden="true">
-   <svg viewBox="0 0 80 80">
-    <circle cx="20" cy="66" r="9" fill="#2a2a2a" /><circle cx="46" cy="66" r="9" fill="#2a2a2a" /> <rect x="12" y="52" width="46" height="8" rx="2" fill="#5b4a3e" />
-    <g class="barrel">
-     <rect x="18" y="16" width="20" height="40" rx="6" fill="#c93a2e" /> <rect x="15" y="10" width="26" height="10" rx="4" fill="#e8c27a" />
-    </g>
-   </svg>
-  </div>
-  <div class="cannon right" id="cannonR" aria-hidden="true">
-   <svg viewBox="0 0 80 80">
-    <circle cx="20" cy="66" r="9" fill="#2a2a2a" /><circle cx="46" cy="66" r="9" fill="#2a2a2a" /> <rect x="12" y="52" width="46" height="8" rx="2" fill="#5b4a3e" />
-    <g class="barrel">
-     <rect x="18" y="16" width="20" height="40" rx="6" fill="#c93a2e" /> <rect x="15" y="10" width="26" height="10" rx="4" fill="#e8c27a" />
-    </g>
-   </svg>
-  </div>
-  <!-- Bergen onderaan -->
-  <svg class="mountains" viewBox="0 0 1280 170" preserveAspectRatio="none" aria-hidden="true">
-   <defs>
-    <clipPath id="clipBack">
-     <path d="M0 170 L0 110 L150 40 L260 95 L380 20 L520 100 L640 50 L780 110 L900 30 L1040 98 L1160 46 L1280 104 L1280 170 Z" />
-    </clipPath>
-    <clipPath id="clipFront">
-     <path d="M0 170 L0 140 L200 92 L420 136 L640 100 L860 140 L1080 96 L1280 136 L1280 170 Z" />
-    </clipPath>
-   </defs>
-   <path d="M0 170 L0 110 L150 40 L260 95 L380 20 L520 100 L640 50 L780 110 L900 30 L1040 98 L1160 46 L1280 104 L1280 170 Z" fill="#1d3f32" fill-opacity="0.9" /> <path class="caps" clip-path="url(#clipBack)" d="M150.0 40.0 L220.0 92.0 L178.0 76.4 L150.0 86.8 L118.5 76.4 L80.0 92.0 Z M380.0 20.0 L450.0 72.0 L408.0 56.4 L380.0 66.8 L348.5 56.4 L310.0 72.0 Z M640.0 50.0 L710.0 102.0 L668.0 86.4 L640.0 96.8 L608.5 86.4 L570.0 102.0 Z M900.0 30.0 L970.0 82.0 L928.0 66.4 L900.0 76.8 L868.5 66.4 L830.0 82.0 Z M1160.0 46.0 L1230.0 98.0 L1188.0 82.4 L1160.0 92.8 L1128.5 82.4 L1090.0 98.0 Z" fill="#f6f1e7" /> <path d="M0 170 L0 140 L200 92 L420 136 L640 100 L860 140 L1080 96 L1280 136 L1280 170 Z" fill="#17322a" /> <path class="caps" clip-path="url(#clipFront)" d="M200.0 92.0 L250.0 130.0 L220.0 118.6 L200.0 126.2 L177.5 118.6 L150.0 130.0 Z M640.0 100.0 L690.0 138.0 L660.0 126.6 L640.0 134.2 L617.5 126.6 L590.0 138.0 Z M1080.0 96.0 L1130.0 134.0 L1100.0 122.6 L1080.0 130.2 L1057.5 122.6 L1030.0 134.0 Z" fill="#f6f1e7" />
-  </svg>
-  <script>
-    // Drukke piste: skiërs zoeven van boven naar beneden, met bochten
-    (function buildPistes() {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const COLORS = ['#c93a2e', '#e8c27a', '#8fcbe0', '#ff8a7a', '#f6f1e7', '#7fb88f'];
-      const HATS = ['#f6f1e7', '#e8c27a', '#c93a2e', '#8fcbe0'];
-      const SKIN = ['#f3cfae', '#d9a066', '#8d5a3b'];
-      const pick = list => list[Math.floor(Math.random() * list.length)];
-      const line = (d, color, width) => `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-      const PANTS = '#243447', BOOTS = '#15201c';
+  </section>
 
-      function riderSVG(jacket) {
-        const hat = pick(HATS.filter(c => c !== jacket)), scarf = jacket === '#c93a2e' ? '#e8c27a' : '#c93a2e';
-        const head = `<g class="scarf">${line('M31 21 Q22 17 14 21 Q11 23 8 20', scarf, 3.5)}</g><circle cx="37" cy="14" r="7" fill="${pick(SKIN)}"/><path d="M30 13 Q30 5 38 5.5 Q44 6.5 44 11 Z" fill="${hat}"/><circle cx="33" cy="5" r="2.6" fill="${hat}"/><rect x="36" y="11" width="9" height="5" rx="2.4" fill="#15201c"/><rect x="39" y="12" width="5" height="3" rx="1.5" fill="#8fcbe0"/>${line('M30 21 L38 22', scarf, 4)}`;
-        const torso = line('M25 36 L33 25', jacket, 13);
-        // Een op de vier is snowboarder
-        const body = Math.random() < 0.25
-          ? line('M5 49 Q8 53 12 54 L46 64 Q51 65 54 62', pick(HATS), 4.5) + line('M25 38 L19 46 L18 53', PANTS, 7) + line('M27 38 L37 48 L37 58', PANTS, 7)
-            + line('M30 27 L20 30 L12 27', jacket, 5) + torso + line('M33 27 L43 31 L50 27', jacket, 5) + '<circle cx="11" cy="26.5" r="3" fill="#f6f1e7"/><circle cx="51" cy="26.5" r="3" fill="#f6f1e7"/>'
-          : line('M13 50 L48 61 Q53 62.5 55 58', '#c79a4b', 2.6) + line('M27 38 L38 45 L33 55', PANTS, 7) + line('M32 56 L36 57.5', BOOTS, 5)
-            + line('M7 53 L42 64 Q47 65.5 49 61', '#e8c27a', 2.8) + line('M25 38 L34 47 L26 57', PANTS, 7) + line('M25 58 L30 59.5', BOOTS, 5)
-            + torso + line('M47 28 L20 45', '#f6f1e7', 1.6) + line('M21 41 L24 46', '#f6f1e7', 1.6) + line('M33 27 L38 34 L46 30', jacket, 5) + '<circle cx="46.5" cy="29.5" r="3" fill="#f6f1e7"/>';
-        return `<svg viewBox="0 0 60 70"><ellipse cx="29" cy="64" rx="22" ry="3" fill="#0b1f17" fill-opacity="0.25"/><g class="spray" fill="#f6f1e7"><circle cx="6" cy="52" r="3.4"/><circle cx="0" cy="47" r="2.6"/><circle cx="8" cy="45" r="2"/><circle cx="-5" cy="53" r="2.2"/><circle cx="-7" cy="43" r="1.5"/><circle cx="13" cy="59" r="2.6"/><circle cx="2" cy="59" r="1.8"/></g>${body}${head}</svg>`;
-      }
+  <section class="helling pashelling" id="helling2">
+    <svg class="rand" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 64 V14 C70 44 130 50 200 34 C280 14 340 14 400 38 V64 Z" fill="#352c82"/><path d="M0 14 C70 44 130 50 200 34 C280 14 340 14 400 38" fill="none" stroke="#7567c9" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+    <svg class="decor bos" aria-hidden="true"></svg>
+    <div class="inhoud pasvak">
+      <div class="pas" id="pas">
+        <svg class="koord" viewBox="0 0 60 110" aria-hidden="true"><path d="M4 -60 L26 92 M56 -60 L34 92" stroke="#ffd21f" stroke-width="9"/><rect x="21" y="78" width="18" height="18" rx="4" fill="#cfcbe2"/><path d="M30 96 V106" stroke="#cfcbe2" stroke-width="7" stroke-linecap="round"/></svg>
+        <div class="paskop"><h2>Nachtskipas</h2><span>21 december</span></div>
+        <div class="foto" aria-hidden="true">
+          <svg class="berg" viewBox="0 0 400 112" preserveAspectRatio="xMidYMax slice"><g fill="#fff"><circle cx="30" cy="20" r="1.5"/><circle cx="76" cy="38" r="1"/><circle cx="150" cy="14" r="1.4"/><circle cx="236" cy="24" r="1"/><circle cx="330" cy="16" r="1.5"/><circle cx="378" cy="40" r="1.1"/></g><path d="M-40 112 L70 34 L120 74 L220 12 L300 70 L350 44 L460 112 Z" fill="#7a69cb"/><path d="M220 12 L300 70 L350 112 H250 L232 70 L242 44 Z M70 34 L120 74 L130 112 H80 L88 70 Z" fill="#b7aaf0"/><path d="M0 100 Q200 80 400 98 V112 H0 Z" fill="#e4dffc"/></svg>
+          <div class="rij" id="pasfoto"></div>
+          <span class="stempel" id="stempel"></span>
+        </div>
+        <div class="velden">
+          <label class="veld">Wat is je naam? <input id="name" type="text" autocomplete="name" maxlength="100" required></label>
+          <fieldset class="aantal" id="aantal">
+            <legend>Met hoeveel personen kom je?</legend>
+            <div>
+              <label><input type="radio" name="count" value="1" aria-label="1 persoon"><span>1</span></label>
+              <label><input type="radio" name="count" value="2" aria-label="2 personen" checked><span>2</span></label>
+              <label><input type="radio" name="count" value="3" aria-label="3 personen"><span>3</span></label>
+              <label><input type="radio" name="count" value="4" aria-label="4 personen"><span>4</span></label>
+              <label><input type="radio" name="count" value="5" aria-label="5 personen"><span>5</span></label>
+              <label><input type="radio" name="count" value="6" aria-label="6 personen"><span>6</span></label>
+            </div>
+          </fieldset>
+          <div class="knoppen">
+            <button class="knop ja" id="yes" type="button">Jaa 🥂</button>
+            <button class="knop nee" id="no" type="button">Helaas kan ik niet 🥺</button>
+          </div>
+        </div>
+        <div class="strook"><p class="antwoord" id="thanks" role="status"></p></div>
+      </div>
+    </div>
+  </section>
 
-      const H = document.body.scrollHeight;
-      const edgeX = y => 300 - 74 * (y / H);
-      const WAVE = 250; // pixels per twee bochten
-      const turn = y => 2 * Math.PI * y / WAVE;
-      // Alle banen slingeren gelijk op en versmallen mee met de piste, dus niemand kruist een ander
-      const trackX = (lane, y, mirrored) => {
-        const x = 44 + (lane + 0.15 * Math.sin(turn(y))) * (edgeX(y) - 104);
-        return mirrored ? 240 - x : x;
-      };
+  <section class="dorp" id="dorp">
+    <svg class="wolken" aria-hidden="true"></svg>
+    <svg class="decor" id="nachtberg" aria-hidden="true"></svg>
 
-      function addTrack(container, lane, mirrored) {
-        let d = '';
-        for (let y = -80; y <= H; y += 12) d += `${d ? 'L' : 'M'}${(trackX(lane, y, mirrored) + 29).toFixed(1)} ${y + 60}`;
-        container.insertAdjacentHTML('beforeend', `<svg class="track" viewBox="0 0 300 ${H}"><path d="${d}"/><path d="${d}" transform="translate(6 0)"/></svg>`);
-      }
+    <p class="melding" id="melding" aria-hidden="true"></p>
+    <div class="f chalet" aria-hidden="true" id="chalet"></div>
 
-      function addSkier(container, lane, mirrored, duration, delay) {
-        const el = document.createElement('div');
-        el.className = 'run-skier';
-        el.innerHTML = riderSVG(pick(COLORS));
-        container.appendChild(el);
-        const spray = el.querySelector('.spray');
-        const ride = [], snow = [];
-        const from = -90, to = H + 30, steps = Math.ceil((to - from) / (WAVE / 16));
-        for (let k = 0; k <= steps; k++) {
-          const offset = k / steps, y = from + offset * (to - from);
-          // sideways: 1 = dwars over de piste, 0 = recht naar beneden, midden in de bocht
-          const sideways = Math.cos(turn(y)) * (mirrored ? -1 : 1);
-          const facing = Math.max(-1, Math.min(1, sideways * 3));
-          const lean = Math.sign(sideways) * (1 - Math.abs(sideways)) * 18;
-          ride.push({ transform: `translate(${trackX(lane, y, mirrored)}px, ${y}px) rotate(${lean}deg) scaleX(${facing})`, offset });
-          snow.push({ opacity: Math.max(0, 1 - Math.abs(sideways) * 1.3), offset });
-        }
-        const timing = { duration, delay, iterations: Infinity };
-        el.animate(ride, timing);
-        spray.animate(snow, timing);
-      }
+    <div class="f vuur" aria-hidden="true" id="vuur">
+      <span class="gloed"></span>
+      <svg viewBox="0 0 100 112" style="position:relative">
+        <g class="damp"><path d="M38 30 Q32 20 38 10 T38 -10"/><path d="M52 28 Q46 18 52 8 T52 -12"/><path d="M66 30 Q60 20 66 10 T66 -10"/></g>
+        <path d="M14 108 L46 14 M86 108 L54 14" stroke="#4a2c33" stroke-width="5" stroke-linecap="round"/><path d="M50 16 V36" stroke="#8b80b8" stroke-width="2.5"/>
+        <g id="vlammen"><path class="vlam" d="M24 104 Q18 86 32 76 Q32 88 40 88 Q40 68 52 58 Q52 78 62 84 Q68 76 68 70 Q82 88 76 104 Z" fill="#ff6b2c"/><path class="vlam" style="animation-delay:-.2s" d="M34 104 Q30 92 40 86 Q42 94 48 92 Q50 80 56 74 Q56 88 64 92 Q70 98 66 104 Z" fill="#ffc340"/></g>
+        <path d="M26 42 H74 Q78 70 50 70 Q22 70 26 42 Z" fill="#241a3d"/><path d="M62 42 H74 Q78 70 50 70 Q66 64 62 42 Z" fill="#0f0a22"/><ellipse cx="50" cy="42" rx="25" ry="5.5" fill="#3d2f5f"/><ellipse cx="50" cy="42.5" rx="20" ry="3.6" fill="#b51d2c"/>
+        <rect x="14" y="100" width="72" height="8" rx="4" fill="#6b3b2a" transform="rotate(5 50 104)"/><rect x="14" y="100" width="72" height="8" rx="4" fill="#4e2921" transform="rotate(-6 50 104)"/>
+      </svg>
+    </div>
 
-      const TREE_COLORS = ['#2f6b52', '#3d7360', '#24553f', '#356f57'];
-      function addTree(container, outer) {
-        const w = 30 + Math.random() * 22;
-        const x = outer === 'left' ? Math.random() * (40 - w * 0.6) : 262 + Math.random() * Math.max(0, 38 - w);
-        const y = Math.random() * (document.body.scrollHeight - 60);
-        const c = TREE_COLORS[Math.floor(Math.random() * TREE_COLORS.length)];
-        const t = document.createElement('div');
-        t.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;`;
-        t.innerHTML = `<svg viewBox="0 -12 80 132" style="display:block;width:100%;height:auto"><rect x="34" y="96" width="12" height="20" fill="#5b3a26"/><polygon points="40,4 66,40 14,40" fill="${c}"/><polygon points="40,26 72,70 8,70" fill="${c}"/><polygon points="40,52 78,100 2,100" fill="${c}"/><polygon points="40.0,-9.0 38.2,-4.4 33.3,-4.2 37.1,-1.1 35.9,3.7 40.0,1.0 44.1,3.7 42.9,-1.1 46.7,-4.2 41.8,-4.4" fill="#ffd98a" stroke="#f6f1e7" stroke-width="0.8"/><circle class="tlight" cx="30" cy="30" r="2.6" fill="#ffd98a" style="animation-delay:-0.00s"/><circle class="tlight" cx="50" cy="30" r="2.6" fill="#ff8a7a" style="animation-delay:-0.37s"/><circle class="tlight" cx="30" cy="60" r="2.6" fill="#8fcbe0" style="animation-delay:-0.74s"/><circle class="tlight" cx="52" cy="60" r="2.6" fill="#ffd98a" style="animation-delay:-1.11s"/><circle class="tlight" cx="20" cy="88" r="2.6" fill="#ff8a7a" style="animation-delay:-1.48s"/><circle class="tlight" cx="60" cy="88" r="2.6" fill="#ffd98a" style="animation-delay:-1.85s"/><circle class="tlight" cx="40" cy="74" r="2.6" fill="#8fcbe0" style="animation-delay:-2.22s"/></svg>`;
-        container.appendChild(t);
-      }
-      const left = document.querySelector('.piste-l');
-      const right = document.querySelector('.piste-r');
-      // Paaltjes langs de randen: blauw voor de makkelijke, rood voor de steile stukken
-      for (let y = 120; y < H - 40; y += 170 + Math.random() * 60) {
-        const color = Math.random() < 0.6 ? '#8fcbe0' : '#ff8a7a';
-        const xl = edgeX(y);
-        [[left, xl], [right, 300 - xl]].forEach(([c, x]) => {
-          const pole = document.createElement('span');
-          pole.style.cssText = `position:absolute;left:${x - 4}px;top:${y}px;width:8px;height:8px;border-radius:50%;background:${color};box-shadow:0 0 0 2px rgba(11,31,23,0.35)`;
-          c.appendChild(pole);
-        });
-      }
-      for (let i = 0; i < 44; i++) { addTree(left, 'left'); addTree(right, 'right'); }
-      // Drie banen per piste, vier skiërs per baan, op gelijke afstand achter elkaar
-      [left, right].forEach(container => {
-        const mirrored = container === right;
-        [0.15, 0.5, 0.85].forEach(lane => {
-          addTrack(container, lane, mirrored);
-          const duration = 14000 + Math.random() * 8000;
-          const start = Math.random() * duration;
-          for (let j = 0; j < 4; j++) addSkier(container, lane, mirrored, duration, -start - j * duration / 4);
-        });
-      });
-    })();
+    <button class="f schaap twee" type="button" aria-label="Schaap laten springen"></button>
+    <button class="f schaap" type="button" aria-label="Nog een schaap laten springen"></button>
 
-    const thanks = document.getElementById('thanks');
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    <button class="f koe" type="button" id="koe" aria-label="Luid de koeienbel">
+      <svg viewBox="0 0 206 150" aria-hidden="true">
+        <ellipse cx="94" cy="143" rx="78" ry="6" fill="#120c38" fill-opacity=".45"/>
+        <g class="staart"><path d="M30 54 Q14 66 18 100" stroke="#3a1d1c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M18 96 Q8 112 17 122 Q27 112 20 96 Z" fill="#1c0e12"/></g>
+        <path d="M54 88 L52 142 H66 L70 92 Z M112 88 L114 142 H128 L132 90 Z" fill="#2a1416"/>
+        <path d="M27 60 C26 44 42 40 66 43 C90 46 104 34 126 33 C148 33 160 48 158 68 C156 90 144 100 124 100 C104 104 78 104 60 98 C56 112 50 118 49 142 H35 C35 118 26 88 27 60 Z" fill="#4d2723"/>
+        <path d="M126 33 C148 33 160 48 158 68 C156 90 148 97 143 99 L141 142 H127 L122 96 C112 78 112 48 126 33 Z" fill="#5f332b"/>
+        <path d="M35 136 H49 V143 H34 Z M127 136 H141 V143 H126 Z M52 136 H66.5 V143 H51 Z M114 136 H128 V143 H113 Z" fill="#150a10"/>
+        <text x="80" y="82" text-anchor="middle" font-family="Jost, sans-serif" font-weight="800" font-size="31" fill="#fff3df">21</text>
+        <g class="hoofd">
+          <path d="M162 26 C150 12 158 0 168 -4 C162 8 168 16 174 24 Z M180 24 C194 18 200 6 196 -5 C194 6 184 12 172 20 Z" fill="#f3e4c6"/><path d="M168 -4 C162 1 161 6 162 9 Z M196 -5 C197 3 195 8 192 11 Z" fill="#33203a"/>
+          <path class="oor" d="M158 34 Q138 26 134 38 Q144 48 160 42 Z" fill="#3a1d1c"/>
+          <path d="M150 42 C150 26 164 18 176 22 C188 26 188 38 190 50 C192 62 198 66 196 76 C193 86 180 88 172 82 C160 74 150 62 150 42 Z" fill="#5f332b"/>
+          <path d="M162 22 Q172 14 182 24 Q176 34 170 33 Q164 32 162 22 Z" fill="#2a1416"/>
+          <path class="kaak" d="M174 70 C178 60 194 60 198 70 C201 82 190 88 182 87 C174 86 171 78 174 70 Z" fill="#c69a86"/><circle cx="186" cy="71" r="1.9" fill="#2a1416"/><circle cx="194" cy="71" r="1.7" fill="#2a1416"/>
+          <g class="knipper"><circle cx="176" cy="46" r="4.2" fill="#fff"/><circle cx="177.5" cy="46.5" r="2.6" fill="#150a10"/></g>
+        </g>
+        <path d="M124 62 Q138 92 160 74" stroke="#d62f2a" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <g class="bel"><circle cx="143" cy="113" r="4.5" fill="#8a5a13"/><path d="M135 86 H151 L159 111 H127 Z" fill="#ffc93c" stroke="#9a6414" stroke-width="2" stroke-linejoin="round"/><path d="M131 104 H155" stroke="#9a6414" stroke-width="2"/></g>
+        <path class="hoedje" d="M152 24 Q156 6 172 6 Q190 4 190 24 Q182 30 176 25 Q168 32 162 25 Q156 30 152 24 Z" fill="#f4f1ff"/>
+      </svg>
+    </button>
 
-    // Sneeuwkanonnen schieten een boog het midden in; vlokjes tollen en dwarrelen omlaag
-    function snowBlast() {
-      if (reduceMotion) return;
-      document.body.classList.add('snowy');
-      const W = innerWidth, H = innerHeight;
-      const guns = [
-        { x: 40, y: H - 40, dir: 1, el: document.getElementById('cannonL') },
-        { x: W - 40, y: H - 40, dir: -1, el: document.getElementById('cannonR') }
-      ];
-      guns.forEach(g => {
-        g.el.classList.remove('fire');
-        void g.el.offsetWidth;
-        g.el.classList.add('fire');
-        setTimeout(() => g.el.classList.remove('fire'), 1800);
-      });
-      guns.forEach(g => {
-        for (let i = 0; i < 60; i++) {
-          const size = 18 + Math.random() * 14;
-          const wrap = document.createElement('span');
-          wrap.className = 'flake-wrap';
-          wrap.style.width = wrap.style.height = size + 'px';
-          const f = document.createElement('span');
-          f.className = 'flake';
-          wrap.appendChild(f);
-          document.body.appendChild(wrap);
-          const spin = (Math.random() < 0.5 ? -1 : 1) * (240 + Math.random() * 360);
-          const peakX = g.dir * (0.2 + Math.random() * 0.5) * W;
-          const peakY = -(H * (0.35 + Math.random() * 0.4));
-          const sway = (Math.random() - 0.5) * 70;
-          const landX = peakX + g.dir * (30 + Math.random() * 120) + sway;
-          const landY = H * (0.15 + Math.random() * 0.6);
-          const dur = 7000 + Math.random() * 2000;
-          const delay = Math.random() * 300;
-          // Beweging: één vloeiende boog omhoog, daarna zacht dwarrelend omlaag
-          const move = wrap.animate([
-            { transform: `translate(${g.x}px, ${g.y}px)`, opacity: 0, easing: 'cubic-bezier(.2,.65,.35,1)' },
-            { transform: `translate(${g.x + peakX}px, ${g.y + peakY}px)`, opacity: 1, offset: 0.2, easing: 'ease-in-out' },
-            { transform: `translate(${g.x + peakX + sway}px, ${g.y + peakY * 0.4 + landY * 0.25}px)`, opacity: 0.95, offset: 0.6, easing: 'ease-in-out' },
-            { transform: `translate(${g.x + landX}px, ${g.y + landY}px)`, opacity: 0 }
-          ], { duration: dur, delay, fill: 'forwards' });
-          // Draaien: gelijkmatig, los van de beweging
-          f.animate([
-            { transform: 'rotate(0deg)' },
-            { transform: `rotate(${spin}deg)` }
-          ], { duration: dur, delay, fill: 'forwards', easing: 'linear' });
-          move.onfinish = () => wrap.remove();
-        }
-      });
-    }
+    <button class="f marmot" type="button" id="marmot" aria-label="Maak de marmot wakker">
+      <svg viewBox="0 0 120 106" aria-hidden="true">
+        <clipPath id="holletje"><path d="M-20 -60 H140 V84 H91 A31 9 0 0 1 29 84 H-20 Z"/></clipPath>
+        <ellipse cx="60" cy="92" rx="58" ry="14" fill="#b9b0ef"/><ellipse cx="60" cy="90" rx="50" ry="11" fill="#d9d3fb"/><ellipse cx="60" cy="84" rx="31" ry="9" fill="#120c38"/>
+        <g clip-path="url(#holletje)"><g class="lijf">
+          <path d="M36 66 Q34 34 60 34 Q86 34 84 66 L86 112 H34 Z" fill="#a8713f"/><path d="M46 70 Q46 52 60 52 Q74 52 74 70 L76 112 H44 Z" fill="#e3bd8b"/>
+          <circle cx="42" cy="24" r="6" fill="#7c4c28"/><circle cx="78" cy="24" r="6" fill="#7c4c28"/>
+          <path d="M40 36 Q38 16 60 16 Q82 16 80 36 Q80 54 60 54 Q40 54 40 36 Z" fill="#a8713f"/><ellipse cx="60" cy="43" rx="13" ry="9" fill="#e3bd8b"/><ellipse cx="60" cy="37.5" rx="4" ry="2.8" fill="#2a1416"/><path d="M60 40 V44 M54 45 Q60 49 66 45" stroke="#2a1416" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="57" y="46" width="6" height="6" rx="1" fill="#fff"/><path d="M60 46 V52" stroke="#a8713f" stroke-width=".8"/>
+          <path class="dicht" d="M46 33 q4 4 8 0 M66 33 q4 4 8 0" stroke="#2a1416" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <g class="wakker"><circle cx="50" cy="32" r="4" fill="#150a10"/><circle cx="70" cy="32" r="4" fill="#150a10"/><circle cx="51.4" cy="30.6" r="1.3" fill="#fff"/><circle cx="71.4" cy="30.6" r="1.3" fill="#fff"/></g>
+          <ellipse cx="42" cy="68" rx="5" ry="10" fill="#7c4c28" transform="rotate(-25 42 68)"/><g class="arm"><ellipse cx="80" cy="66" rx="5" ry="11" fill="#7c4c28" transform="rotate(28 80 66)"/></g>
+          <path d="M38 24 Q46 -6 74 2 Q96 8 96 30 Q88 14 80 24 Q60 12 38 24 Z" fill="#d62f2a"/><path d="M38 25 Q60 13 82 25" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="96" cy="33" r="6" fill="#fff"/>
+        </g></g>
+        <g class="zzz"><text x="88" y="52">z</text><text x="88" y="52">z</text><text x="88" y="52">z</text></g>
+      </svg>
+    </button>
 
-    // Bij nee: een lawine rolt over de piste; skiërs vallen, krabbelen op en skiën verder waar ze waren
-    const FRONT = 2200, DOWN = 3600; // ms: tijd dat het front door beeld rolt, tijd dat een skiër stilstaat
+    <div class="kring" id="kring" aria-hidden="true"></div>
+    <svg class="pak" id="pak" viewBox="0 0 400 176" preserveAspectRatio="none" aria-hidden="true"><path d="M0 176 V84 Q40 46 84 70 Q120 40 168 66 Q216 34 262 62 Q306 38 344 66 Q376 50 400 72 V176 Z" fill="#e9e5ff"/><path d="M0 176 V122 Q60 92 120 116 Q190 88 250 116 Q320 92 400 118 V176 Z" fill="#c9c2f4"/></svg>
+    <div class="f bordje" id="bordje" aria-hidden="true"><svg viewBox="0 0 130 92"><rect x="61" y="40" width="8" height="54" fill="#5d3527"/><path d="M4 8 L126 2 L128 44 L6 48 Z" fill="#a56a3d"/><path d="M4 8 L126 2 L126.400 9 L4.300 15 Z" fill="#fff"/><text text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="15" fill="#fff" transform="rotate(-2.500 65 27)"><tspan x="65" y="25">Tot de</tspan><tspan x="65" y="41">volgende keer!</tspan></text></svg></div>
+    <canvas class="hemel" id="hemel" aria-hidden="true"></canvas>
+  </section>
 
-    function avalanche(slope) {
-      const snow = document.createElement('div');
-      snow.className = 'avalanche';
-      slope.appendChild(snow);
-      const top = scrollY, reach = innerHeight;
-      const rolls = [];
-      const puff = (x, size, lag, duration) => {
-        const ball = document.createElement('span');
-        ball.style.width = ball.style.height = size + 'px';
-        snow.appendChild(ball);
-        const sway = (Math.random() - 0.5) * 50;
-        const at = (dx, y, scale, opacity) => ({ transform: `translate(${x - size / 2 + dx}px, ${top + y - size / 2}px) scale(${scale})`, opacity });
-        rolls.push(ball.animate([
-          at(0, -100, 0.7, 1), at(sway, reach * 0.5, 1, 1), at(-sway / 2, reach + 110, 1.25, 1)
-        ], { duration, delay: lag }).finished);
-      };
-      // Dicht front over de hele breedte, daarachter steeds lossere sneeuwballen
-      for (let x = 0; x <= 300; x += 25) puff(x, 70 + Math.random() * 40, Math.random() * 120, FRONT);
-      for (let i = 0; i < 34; i++) {
-        const late = Math.random();
-        puff(Math.random() * 300, 62 - late * 48, 100 + late * 900, FRONT + late * 500);
-      }
-      Promise.all(rolls).then(() => snow.remove());
-    }
-
-    function wipeOut(el, delay) {
-      setTimeout(() => {
-        const rides = el.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation));
-        rides.forEach(a => a.pause());
-        // Niet plat in een bocht blijven staan: schuif stiekem door tot de skiër opzij kijkt
-        for (let i = 0; i < 10 && Math.abs(new DOMMatrix(getComputedStyle(el).transform).a) < 0.6; i++) rides.forEach(a => a.currentTime += 40);
-        const pile = document.createElement('span');
-        pile.className = 'pile';
-        el.appendChild(pile);
-        pile.animate([
-          { opacity: 0, transform: 'scale(0.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.18 },
-          { opacity: 1, transform: 'scale(1)', offset: 0.7 }, { opacity: 0, transform: 'scale(1.3, 0.2)', offset: 0.86 }, { opacity: 0 }
-        ], { duration: DOWN });
-        const pose = (y, turn, offset) => ({ transform: `translateY(${y}px) rotate(${turn}deg)`, offset });
-        el.querySelector('svg').animate([
-          pose(0, 0, 0), pose(-26, 190, 0.1), pose(12, 285, 0.18), pose(12, 278, 0.34), pose(12, 290, 0.46), pose(12, 280, 0.62),
-          pose(-8, 350, 0.76), pose(0, 360, 0.82), pose(0, 350, 0.87), pose(0, 370, 0.92), pose(0, 355, 0.96), pose(0, 360, 1)
-        ], { duration: DOWN, easing: 'ease-in-out' });
-        setTimeout(() => { pile.remove(); rides.forEach(a => a.play()); }, DOWN);
-      }, delay);
-    }
-
-    let sliding = false;
-    function decline() {
-      if (reduceMotion || sliding) return;
-      sliding = true;
-      document.querySelectorAll('.piste-l, .piste-r').forEach(avalanche);
-      // Ook skiërs buiten beeld staan even lang stil, zodat iedereen op afstand blijft
-      document.querySelectorAll('.run-skier').forEach(el => {
-        const seen = Math.max(0, Math.min(1, (el.getBoundingClientRect().top + 100) / (innerHeight + 200)));
-        wipeOut(el, seen * FRONT);
-      });
-      flyBird('Tot de volgende keer!');
-      setTimeout(() => { sliding = false; }, FRONT + DOWN + 200);
-    }
-
-    // De dieren vieren mee bij "Jaa" en balen bij "Nee"
-    function setMood(mood) {
-      document.body.classList.toggle('party', mood === 'party');
-      document.body.classList.toggle('sad', mood === 'sad');
-    }
-
-    // Sneeuwvogel vliegt door het beeld: een ererondje, of één keer langs met een spandoek
-    function flyBird(text) {
-      if (reduceMotion) return;
-      const lap = document.createElement('div');
-      lap.className = 'lap';
-      lap.setAttribute('aria-hidden', 'true');
-      const banner = text ? `<g class="banner"><path d="M18 -15 L36 -24 M18 -15 L36 -6" stroke="#f6f1e7" stroke-width="1"/><path d="M36 -27 H166 L159 -15 L166 -3 H36 Z" fill="#c93a2e" stroke="#f6f1e7" stroke-width="1"/><text x="97" y="-11" text-anchor="middle" font-family="League Spartan, Arial, sans-serif" font-weight="600" font-size="11.5" fill="#f6f1e7">${text}</text></g>` : '';
-      lap.innerHTML = `<svg viewBox="-30 -42 60 50">${banner}${document.querySelector('.bird').outerHTML}</svg>`;
-      document.body.appendChild(lap);
-      const W = innerWidth, H = innerHeight;
-      const at = (x, y, dir) => ({ transform: `translate(${x}px, ${H * y}px) scaleX(${dir})`, easing: 'ease-in-out' });
-      const glide = (x, y) => ({ transform: `translate(${x}px, ${H * y}px)` });
-      lap.animate(text ? [
-        glide(W, 0.2), glide(W * 0.66, 0.13), glide(W * 0.33, 0.2), glide(0, 0.13), glide(-300, 0.18)
-      ] : [
-        at(W, 0.3, 1), at(W * 0.6, 0.14, 1), at(W * 0.2, 0.3, 1), at(-90, 0.18, 1),
-        at(-90, 0.5, -1), at(W * 0.35, 0.38, -1), at(W * 0.7, 0.52, -1), at(W, 0.3, -1)
-      ], { duration: text ? 8000 : 7000 }).onfinish = () => lap.remove();
-    }
-
-    // Echte Zwitserse koeienbel, CC0: freesound.org/people/Sadiquecat/sounds/801793 en 801799
-    // Al bij het openen geladen, zodat de bel meteen klinkt bij de klik
-    const bell = fetch('koebel.mp3').then(res => res.arrayBuffer())
-      .then(data => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data)).catch(console.error);
-    let audio;
-    async function ringBell() {
-      // Geluid mag alleen starten vanuit de klik zelf, dus vóór de eerste await
-      audio ??= new AudioContext();
-      audio.resume();
-      const buffer = await bell;
-      if (!buffer) return;
-      const cow = document.querySelector('.cow');
-      const source = audio.createBufferSource(), volume = audio.createGain();
-      volume.gain.value = 0.6;
-      source.buffer = buffer;
-      source.connect(volume).connect(audio.destination);
-      source.onended = () => cow.classList.remove('ringing');
-      cow.classList.add('ringing');
-      source.start();
-    }
-
-    // De /exec-URL van het Apps Script bij de Google Sheet (zie google-sheet.gs)
-    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwiPw5MIz-lCBU3oA-0ZQgpHcSCs409XEF4ORlPCfCKxxg5sYpEtPK86WU3iR4L81ZE/exec';
-    const nameInput = document.getElementById('name');
-    const buttons = document.querySelectorAll('.buttons button');
-
-    // Pas bedanken als het antwoord echt in de Sheet staat
-    async function reply(coming, message, celebrate) {
-      nameInput.value = nameInput.value.trim();
-      if (!nameInput.reportValidity()) return;
-      buttons.forEach(b => b.disabled = true);
-      thanks.textContent = 'Even geduld…';
-      try {
-        const res = await fetch(SHEET_URL, {
-          method: 'POST',
-          body: new URLSearchParams({ name: nameInput.value, coming, count: document.getElementById('count').value })
-        });
-        if (!(await res.json()).ok) throw new Error('niet opgeslagen');
-        thanks.textContent = message;
-      } catch (err) {
-        console.error(err);
-        thanks.textContent = 'Oeps, je antwoord is niet verstuurd. Probeer het nog eens of stuur ons een berichtje.';
-        return;
-      } finally {
-        buttons.forEach(b => b.disabled = false);
-      }
-      celebrate();
-    }
-
-    document.getElementById('yes').addEventListener('click', () => {
-      const n = parseInt(document.getElementById('count').value, 10);
-      reply('ja', n === 1 ? 'Super, we zien je graag met 1 persoon!' : `Super, we zien jullie graag met ${n} personen!`, () => {
-        setMood('party');
-        snowBlast();
-        flyBird();
-      });
-      // De bel wacht niet op Google; het bedankje en de sneeuw wel
-      if (nameInput.value) ringBell();
-    });
-    document.getElementById('no').addEventListener('click', () => {
-      reply('nee', 'Jammer, bedankt voor het laten weten.', () => {
-        setMood('sad');
-        decline();
-      });
-    });
-  </script>
- </body>
+  <svg class="spoor" id="spoor" aria-hidden="true"></svg>
+  <div class="groep" id="groep" aria-hidden="true"></div>
+  <canvas class="vlok" id="vlok" aria-hidden="true"></canvas>
+</main>
+<script src="feest.js"></script>
+</body>
 </html>
