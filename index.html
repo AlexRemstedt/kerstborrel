@@ -34,8 +34,9 @@
   /* Lampjes boven de pagina */
   .lights {
     position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 90px;
+    top: 22px; left: 0;
+    width: 100%; height: 90px;
+    overflow: visible;
     pointer-events: none;
   }
   .lights .wire { stroke: rgba(246, 241, 231, 0.35); stroke-width: 1.5; fill: none; }
@@ -64,14 +65,23 @@
   .gondola {
     position: absolute;
     top: 14px;
-    width: 54px;
-    height: 42px;
+    width: 66px;
+    height: 59px;
     margin-top: -2px;
     animation: ride var(--dur, 26s) linear infinite;
     animation-delay: var(--delay, 0s);
   }
   .gondola .cabin { fill: var(--c, #c93a2e); }
-  .gondola .window { fill: #f6f1e7; fill-opacity: 0.85; }
+  .gondola .window { fill: #ffe9b8; }
+  .passenger { animation: peek 9s ease-in-out infinite; animation-delay: var(--peek, 0s); }
+  @keyframes peek {
+    0%, 8%, 92%, 100% { transform: translateY(13px); }
+    18%, 82% { transform: translateY(0); }
+  }
+  .paw { opacity: 0; transform-origin: 28px 21px; stroke-width: 3; stroke-linecap: round; }
+  .party .passenger { animation: none; }
+  .party .paw { opacity: 1; animation: wave 0.7s ease-in-out infinite alternate; }
+  @keyframes wave { from { transform: rotate(-22deg); } to { transform: rotate(24deg); } }
 
   /* Kerstballen die als eigen passagier meerijden */
   .rider {
@@ -106,7 +116,7 @@
     50% { transform: rotate(6deg); }
   }
   @keyframes ride {
-    from { transform: translateX(-60px); }
+    from { transform: translateX(-80px); }
     to   { transform: translateX(calc(100vw + 60px)); }
   }
 
@@ -336,15 +346,11 @@
   .tlight { animation: tlight 2.4s ease-in-out infinite; }
   @keyframes tlight { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-  /* Sneeuwwolken die de piste af rollen */
-  .cloud {
-    position: fixed;
-    left: 0; top: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(246,241,231,0.9) 0%, rgba(246,241,231,0.35) 45%, rgba(246,241,231,0) 70%);
-    pointer-events: none;
-    z-index: 5;
-  }
+  /* Lawine bij "Helaas": blijft binnen de schuine rand van de piste */
+  .avalanche { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 75.3% 100%, 0 100%); }
+  .piste-r .avalanche { clip-path: polygon(0 0, 100% 0, 100% 100%, 24.7% 100%); }
+  .avalanche span { position: absolute; left: 0; top: 0; border-radius: 50%; background: #f6f1e7; box-shadow: inset -6px -8px 0 #d5e2dc; opacity: 0; }
+  .pile { position: absolute; left: -2px; bottom: -2px; width: 64px; height: 26px; border-radius: 50% 50% 40% 40%; background: #f6f1e7; box-shadow: inset -5px -6px 0 #d5e2dc; opacity: 0; }
 
   /* Sneeuwkappen op de bergtoppen: verschijnen zodra de sneeuw valt */
   .caps { opacity: 0; transition: opacity 2.4s ease 3.2s; }
@@ -443,27 +449,96 @@
   .piste-l, .piste-r { position: absolute; top: 0; bottom: 0; width: 300px; z-index: 0; pointer-events: none; overflow: hidden; }
   .piste-l { left: 0; }
   .piste-r { right: 0; }
-  .piste-r svg { transform: scaleX(-1); }
+  .piste-r > svg:first-child { transform: scaleX(-1); } /* alleen de helling, niet de skiërs */
   .piste-l svg, .piste-r svg { display: block; width: 100%; height: 100%; }
   .run-skier { position: absolute; left: 0; top: 0; width: 60px; height: 70px; will-change: transform; }
-  .run-skier svg { display: block; width: 100%; height: 100%; }
+  .run-skier svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .track { position: absolute; inset: 0; fill: none; stroke: #f6f1e7; stroke-opacity: 0.13; stroke-width: 2; }
+  .scarf { transform-origin: 31px 21px; animation: flutter 0.5s ease-in-out infinite alternate; }
+  @keyframes flutter { from { transform: rotate(-9deg); } to { transform: rotate(10deg) scaleX(0.92); } }
   @media (max-width: 1100px) { .piste-l, .piste-r { display: none; } }
 
-  /* Dieren aan de onderkant, rechts */
-  .fauna {
-    position: absolute;
-    left: calc(17% + 300px);
-    bottom: 22px;
-    width: 200px;
-    height: 110px;
-    z-index: 1;
-    pointer-events: none;
+  /* Dieren rond het chalet */
+  .animal { position: absolute; z-index: 1; pointer-events: none; }
+  .animal svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cow { left: calc(17% - 112px); bottom: 22px; width: 112px; }
+  .sheep { left: calc(17% + 296px); bottom: 20px; width: 66px; }
+  .sheep.two { left: calc(17% + 358px); bottom: 26px; width: 58px; }
+  .marmot { left: calc(17% + 430px); bottom: 14px; width: 92px; }
+  .chamois { left: calc(17% + 532px); bottom: 28px; width: 60px; }
+  .deer { left: calc(17% + 592px); bottom: 22px; width: 78px; }
+  .ibex { left: calc(50% - 35px); bottom: 66px; width: 70px; }
+
+  .blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; animation-delay: var(--delay, 0s); }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+  .ear { transform-box: fill-box; transform-origin: 100% 100%; animation: ear 6s infinite; animation-delay: var(--delay, 0s); }
+  @keyframes ear { 0%, 84%, 92%, 100% { transform: rotate(0); } 88%, 96% { transform: rotate(-24deg); } }
+  .jaw { animation: chew 0.9s ease-in-out infinite; }
+  @keyframes chew { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-1.5px, 2px); } }
+  .breath { fill: none; stroke: rgba(246, 241, 231, 0.65); stroke-width: 2; stroke-linecap: round; animation: breath 3.4s ease-out infinite; }
+  @keyframes breath {
+    0%, 30% { opacity: 0; transform: translate(0, 0); }
+    50% { opacity: 1; }
+    100% { opacity: 0; transform: translate(9px, -9px); }
   }
-  .fauna > * { position: absolute; }
-  .fauna .deer { right: 70px; bottom: 0; }
-  .fauna .ibex { right: 0; bottom: 10px; }
-  .fauna .chamois { right: 130px; bottom: 6px; }
-  @media (max-width: 1100px) { .fauna { display: none; } }
+  .sheep .head { transform-origin: 72px 42px; transition: transform 0.8s ease; }
+  .sad .sheep .head { transform: translateY(7px) rotate(50deg); }
+  .party .sheep { animation: hop 1.5s ease-out infinite; }
+  .party .sheep.two { animation-delay: -0.6s; }
+  @keyframes hop {
+    0%, 45%, 100% { transform: translateY(0); }
+    22% { transform: translateY(-20px); }
+  }
+  .cow .head { transform-origin: 84px 44px; animation: nod 5s ease-in-out infinite; }
+  @keyframes nod { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(6deg); } }
+  .cow .bell { transform-origin: 91px 57px; animation: ring 2.5s ease-in-out infinite; }
+  @keyframes ring { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+  .ringing .head { animation-duration: 0.7s; }
+  .ringing .bell { animation: ringhard 0.35s ease-in-out infinite alternate; }
+  @keyframes ringhard { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+  .party .ibex { animation: leap 3s ease-in-out infinite; }
+  @keyframes leap {
+    0%, 60%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(14px, -38px) rotate(-12deg); }
+    30% { transform: translate(28px, 0); }
+    45% { transform: translate(14px, -24px) rotate(6deg); }
+  }
+
+  /* Marmot: winterslaap tot iemand "Jaa" zegt */
+  .marmot .body { transform: translateY(27px); transition: transform 0.6s cubic-bezier(.3, 1.6, .5, 1); }
+  .marmot .open { opacity: 0; }
+  .party .marmot .body { transform: none; }
+  .party .marmot .open { opacity: 1; }
+  .party .marmot .shut, .party .marmot .zzz { display: none; }
+  .zzz text { font: 800 13px "League Spartan", sans-serif; fill: var(--mist); opacity: 0; animation: zzz 3.6s ease-out infinite; }
+  .zzz text:nth-child(2) { animation-delay: -2.4s; }
+  .zzz text:nth-child(3) { animation-delay: -1.2s; }
+  @keyframes zzz {
+    0% { opacity: 0; transform: translate(0, 0); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(14px, -30px); }
+  }
+
+  /* Sneeuwvogel: landt op het snoer, kijkt rond en vliegt weer weg */
+  .bird { animation: visit 18s ease-in-out infinite; }
+  @keyframes visit {
+    0% { transform: translate(420px, -90px); }
+    12%, 62% { transform: translate(0, 0); }
+    76%, 100% { transform: translate(-640px, -100px); }
+  }
+  .bird .look { transform-box: fill-box; transform-origin: center; animation: look 18s step-end infinite; }
+  @keyframes look { 0%, 34%, 50% { transform: scaleX(1); } 22%, 42% { transform: scaleX(-1); } }
+  .bird .wings { animation: wings 18s step-end infinite; }
+  @keyframes wings { 0%, 62% { opacity: 1; } 12% { opacity: 0; } }
+  .bird .flap { transform-origin: 2px -13px; animation: flap 0.22s ease-in-out infinite alternate; }
+  @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-0.7); } }
+  .lap { position: fixed; left: 0; top: 0; width: 84px; z-index: 6; pointer-events: none; }
+  .lap svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .banner { transform-origin: 20px -15px; animation: banner 0.9s ease-in-out infinite alternate; }
+  @keyframes banner { from { transform: rotate(-3deg) skewY(-2deg); } to { transform: rotate(3deg) skewY(2deg); } }
+  .lap .bird, .lap .look, .lap .wings { animation: none; }
+
+  @media (max-width: 1100px) { .chamois, .deer, .ibex { display: none; } }
 
   /* Bergen onderaan */
   .mountains {
@@ -475,6 +550,18 @@
     z-index: 0;
   }
 
+  /* Telefoons: twee rijen, zodat de dieren naast het chalet passen */
+  @media (max-width: 700px) {
+    .rider { display: none; }
+    .mountains { left: -80%; width: 260%; height: 270px; }
+    .chalet { left: 6%; bottom: 116px; width: 140px; }
+    .campfire { left: calc(6% + 158px); bottom: 116px; width: 66px; }
+    .sheep { left: calc(6% + 232px); bottom: 112px; width: 56px; }
+    .sheep.two { left: calc(6% + 282px); bottom: 120px; width: 50px; }
+    .cow { left: calc(50% - 128px); bottom: 20px; width: 104px; }
+    .marmot { left: calc(50% + 20px); bottom: 14px; width: 94px; }
+    main { padding-bottom: 290px; }
+  }
   @media (max-width: 480px) {
     .row { grid-template-columns: 1fr; gap: 4px; text-align: center; }
     .row dd { border-bottom: none; }
@@ -487,14 +574,32 @@
 </head>
  <body>
   <!-- Lampjes -->
-  <svg class="lights" viewBox="0 0 1280 90" preserveAspectRatio="none" aria-hidden="true">
-   <path class="wire" d="M0 14 Q320 62 640 14 T1280 14" /> <circle class="bulb" cx="60" cy="33" r="5" /> <circle class="bulb" cx="150" cy="44" r="5" /> <circle class="bulb" cx="240" cy="51" r="5" /> <circle class="bulb" cx="330" cy="54" r="5" /> <circle class="bulb" cx="420" cy="51" r="5" /> <circle class="bulb" cx="510" cy="44" r="5" /> <circle class="bulb" cx="600" cy="36" r="5" /> <circle class="bulb" cx="690" cy="26" r="5" /> <circle class="bulb" cx="780" cy="20" r="5" /> <circle class="bulb" cx="870" cy="20" r="5" /> <circle class="bulb" cx="960" cy="26" r="5" /> <circle class="bulb" cx="1050" cy="36" r="5" /> <circle class="bulb" cx="1140" cy="44" r="5" /> <circle class="bulb" cx="1230" cy="51" r="5" />
+  <svg class="lights" viewBox="0 0 1280 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+   <path class="wire" d="M0 14 Q320 62 640 14 Q960 62 1280 14" /> <circle class="bulb" cx="20" cy="23" r="5" /> <circle class="bulb" cx="100" cy="33" r="5" /> <circle class="bulb" cx="180" cy="39" r="5" /> <circle class="bulb" cx="260" cy="43" r="5" /> <circle class="bulb" cx="340" cy="44" r="5" /> <circle class="bulb" cx="420" cy="42" r="5" /> <circle class="bulb" cx="500" cy="36" r="5" /> <circle class="bulb" cx="580" cy="28" r="5" /> <circle class="bulb" cx="660" cy="23" r="5" /> <circle class="bulb" cx="740" cy="33" r="5" /> <circle class="bulb" cx="820" cy="39" r="5" /> <circle class="bulb" cx="900" cy="43" r="5" /> <circle class="bulb" cx="980" cy="44" r="5" /> <circle class="bulb" cx="1060" cy="42" r="5" /> <circle class="bulb" cx="1140" cy="36" r="5" /> <circle class="bulb" cx="1220" cy="28" r="5" />
+   <g transform="translate(760 28.6)">
+    <g class="bird">
+     <g class="wings"><path class="flap" d="M-2 -13 Q4 -36 18 -34 Q14 -20 8 -11 Z" fill="#8fcbe0" /></g>
+     <path d="M-3 -4 V0 M3 -4 V0" stroke="#e8c27a" stroke-width="1.6" stroke-linecap="round" /> <polygon points="8,-14 21,-19 20,-11" fill="#8fcbe0" /> <ellipse cx="0" cy="-12" rx="12" ry="9" fill="#f6f1e7" /> <ellipse cx="4" cy="-12" rx="7" ry="4.5" fill="#8fcbe0" />
+     <g class="look"><circle cx="-8" cy="-22" r="7.5" fill="#f6f1e7" /><path d="M-8 -29 Q-5 -35 -2 -33 M-9 -29 Q-9 -35 -6 -37" stroke="#8fcbe0" stroke-width="1.8" fill="none" stroke-linecap="round" /><polygon points="-14,-24 -21,-21 -14,-19" fill="#e8c27a" /><circle cx="-10.5" cy="-23.5" r="1.4" fill="#2a1d14" /></g>
+     <path d="M-14 -15.5 Q-8 -12 -1 -16 M-3 -14 L0 -6" stroke="#c93a2e" stroke-width="3.4" fill="none" stroke-linecap="round" />
+    </g>
+   </g>
+  </svg>
+  <!-- Koppies voor in de gondels -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+   <clipPath id="ruit"><rect x="6" y="9" width="24" height="12" rx="1.5" /></clipPath>
+   <symbol id="eekhoorn" viewBox="0 0 20 20"><path d="M3.5 9 L3 0.5 L9 5 Z M16.5 9 L17 0.5 L11 5 Z" fill="#8f4320" /><circle cx="10" cy="11" r="7.5" fill="#c46a35" /><ellipse cx="10" cy="14.5" rx="4.6" ry="3.4" fill="#f6e3c8" /><circle cx="7" cy="10" r="1.3" fill="#2a1d14" /><circle cx="13" cy="10" r="1.3" fill="#2a1d14" /><ellipse cx="10" cy="13" rx="1.2" ry="0.9" fill="#2a1d14" /></symbol>
+   <symbol id="schaap" viewBox="0 0 20 20"><path d="M4 9 Q-1 9 1 14 M16 9 Q21 9 19 14" stroke="#b79a63" stroke-width="2.4" fill="none" stroke-linecap="round" /><ellipse cx="10" cy="12" rx="5.6" ry="7" fill="#1d1a1a" /><g fill="#fffdf7" stroke="#d9cdb4" stroke-width="0.5"><circle cx="5.5" cy="6.5" r="3.4" /><circle cx="14.5" cy="6.5" r="3.4" /><circle cx="10" cy="4.8" r="4" /></g><circle cx="7.8" cy="11" r="1.3" fill="#f6f1e7" /><circle cx="12.2" cy="11" r="1.3" fill="#f6f1e7" /></symbol>
+   <symbol id="ree" viewBox="0 0 20 20"><ellipse cx="3.6" cy="6.5" rx="2.2" ry="4.6" fill="#8a5530" transform="rotate(-38 3.6 6.5)" /><ellipse cx="16.4" cy="6.5" rx="2.2" ry="4.6" fill="#8a5530" transform="rotate(38 16.4 6.5)" /><ellipse cx="10" cy="11.5" rx="6" ry="7.5" fill="#a86b3c" /><ellipse cx="10" cy="16" rx="3.4" ry="2.8" fill="#f6e3c8" /><circle cx="7" cy="10.5" r="1.3" fill="#2a1d14" /><circle cx="13" cy="10.5" r="1.3" fill="#2a1d14" /><ellipse cx="10" cy="15" rx="1.5" ry="1" fill="#2a1d14" /></symbol>
+   <symbol id="koe" viewBox="0 0 20 20"><path d="M5 6 Q1 5 2 0.5 M15 6 Q19 5 18 0.5" stroke="#b79a63" stroke-width="2" fill="none" stroke-linecap="round" /><ellipse cx="10" cy="11" rx="6.8" ry="8" fill="#4a2a1c" /><ellipse cx="10" cy="16" rx="5" ry="3.4" fill="#b08a6e" /><circle cx="7" cy="9.5" r="1.3" fill="#f6f1e7" /><circle cx="13" cy="9.5" r="1.3" fill="#f6f1e7" /><circle cx="8.2" cy="16" r="0.8" fill="#2a1d14" /><circle cx="11.8" cy="16" r="0.8" fill="#2a1d14" /></symbol>
+   <symbol id="steenbok" viewBox="0 0 20 20"><path d="M7.5 6 Q3 3 4 -2 M12.5 6 Q17 3 16 -2" stroke="#3b3128" stroke-width="2.6" fill="none" stroke-linecap="round" /><ellipse cx="10" cy="11.5" rx="5.8" ry="7.5" fill="#8a7a6a" /><ellipse cx="10" cy="16" rx="3.4" ry="2.6" fill="#cbbfae" /><circle cx="7.2" cy="10.5" r="1.3" fill="#2a1d14" /><circle cx="12.8" cy="10.5" r="1.3" fill="#2a1d14" /><path d="M8 18.5 L10 21 L12 18.5 Z" fill="#5c5044" /></symbol>
   </svg>
   <!-- Gondelbaan: gondels en kerstballen rijden samen mee -->
   <div class="gondola-track" aria-hidden="true">
    <div class="cable"></div>
-   <svg class="gondola" viewBox="0 0 34 26" aria-hidden="true" style="--c:#c93a2e;--dur:30s;--delay:0s">
-    <line x1="17" y1="0" x2="17" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="6" y="6" width="22" height="13" rx="2" /><rect class="window" x="9" y="9" width="16" height="5" />
+   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#c93a2e;--dur:30s;--delay:0s;--peek:-1.7s">
+    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
+    <g clip-path="url(#ruit)"><g class="passenger"><use href="#eekhoorn" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#c46a35" />
    </svg>
    <div class="rider" style="--dur:30s;--delay:-2.5s;--sw:5.5s;--sdelay:-0.5s;width:30px">
     <div class="bauble" style="width:100%">
@@ -503,8 +608,9 @@
      </svg>
     </div>
    </div>
-   <svg class="gondola" viewBox="0 0 34 26" aria-hidden="true" style="--c:#e8c27a;--dur:30s;--delay:-5s">
-    <line x1="17" y1="0" x2="17" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="6" y="6" width="22" height="13" rx="2" /><rect class="window" x="9" y="9" width="16" height="5" />
+   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#e8c27a;--dur:30s;--delay:-5s;--peek:-3.4s">
+    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
+    <g clip-path="url(#ruit)"><g class="passenger"><use href="#schaap" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#1d1a1a" />
    </svg>
    <div class="rider" style="--dur:30s;--delay:-7.5s;--sw:6.5s;--sdelay:-1.5s;width:26px">
     <div class="bauble" style="width:100%">
@@ -513,8 +619,9 @@
      </svg>
     </div>
    </div>
-   <svg class="gondola" viewBox="0 0 34 26" aria-hidden="true" style="--c:#8fcbe0;--dur:30s;--delay:-10s">
-    <line x1="17" y1="0" x2="17" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="6" y="6" width="22" height="13" rx="2" /><rect class="window" x="9" y="9" width="16" height="5" />
+   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#8fcbe0;--dur:30s;--delay:-10s;--peek:-5.1s">
+    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
+    <g clip-path="url(#ruit)"><g class="passenger"><use href="#ree" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#a86b3c" />
    </svg>
    <div class="rider" style="--dur:30s;--delay:-12.5s;--sw:5s;--sdelay:-2s;width:28px">
     <div class="bauble" style="width:100%">
@@ -523,8 +630,9 @@
      </svg>
     </div>
    </div>
-   <svg class="gondola" viewBox="0 0 34 26" aria-hidden="true" style="--c:#ff8a7a;--dur:30s;--delay:-15s">
-    <line x1="17" y1="0" x2="17" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="6" y="6" width="22" height="13" rx="2" /><rect class="window" x="9" y="9" width="16" height="5" />
+   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#ff8a7a;--dur:30s;--delay:-15s;--peek:-6.8s">
+    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
+    <g clip-path="url(#ruit)"><g class="passenger"><use href="#eekhoorn" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#c46a35" />
    </svg>
    <div class="rider" style="--dur:30s;--delay:-17.5s;--sw:7s;--sdelay:-3s;width:26px">
     <div class="bauble" style="width:100%">
@@ -533,8 +641,9 @@
      </svg>
     </div>
    </div>
-   <svg class="gondola" viewBox="0 0 34 26" aria-hidden="true" style="--c:#f6f1e7;--dur:30s;--delay:-20s">
-    <line x1="17" y1="0" x2="17" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="6" y="6" width="22" height="13" rx="2" /><rect class="window" x="9" y="9" width="16" height="5" />
+   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#f6f1e7;--dur:30s;--delay:-20s;--peek:-8.5s">
+    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
+    <g clip-path="url(#ruit)"><g class="passenger"><use href="#koe" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#4a2a1c" />
    </svg>
    <div class="rider" style="--dur:30s;--delay:-22.5s;--sw:6s;--sdelay:-1s;width:30px">
     <div class="bauble" style="width:100%">
@@ -543,8 +652,9 @@
      </svg>
     </div>
    </div>
-   <svg class="gondola" viewBox="0 0 34 26" aria-hidden="true" style="--c:#7fb88f;--dur:30s;--delay:-25s">
-    <line x1="17" y1="0" x2="17" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="6" y="6" width="22" height="13" rx="2" /><rect class="window" x="9" y="9" width="16" height="5" />
+   <svg class="gondola" viewBox="0 0 36 32" aria-hidden="true" style="--c:#7fb88f;--dur:30s;--delay:-25s;--peek:-10.2s">
+    <line x1="18" y1="0" x2="18" y2="6" stroke="rgba(246,241,231,0.5)" stroke-width="1.2" /><rect class="cabin" x="3" y="6" width="30" height="23" rx="4" /><rect class="window" x="6" y="9" width="24" height="12" rx="1.5" />
+    <g clip-path="url(#ruit)"><g class="passenger"><use href="#steenbok" x="11" y="8.5" width="14" height="14" /></g></g><path class="paw" d="M28 21 V13.5" stroke="#8a7a6a" />
    </svg>
    <div class="rider" style="--dur:30s;--delay:-27.5s;--sw:6.2s;--sdelay:-2.5s;width:24px">
     <div class="bauble" style="width:100%">
@@ -619,23 +729,65 @@
     <p class="sign"><strong>JW, Ivette, Sanne, Berend en Alex</strong></p>
    </section>
   </main>
-  <!-- Dieren: hert, gems en steenbok -->
-  <div class="fauna" aria-hidden="true">
-   <div class="deer">
-    <svg viewBox="0 0 100 90" style="width:78px;height:auto;display:block" aria-hidden="true">
-     <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#a86b3c" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#a86b3c" /> <polygon points="68,46 76,22 86,22 80,50" fill="#a86b3c" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#a86b3c" transform="rotate(-20 86 20)" /> <circle cx="89" cy="19" r="1.3" fill="#2a1d14" /> <polygon points="23,44 17,40 22,52" fill="#a86b3c" /> <path d="M84 16 L80 4 M82 10 L76 6 M84 16 L90 6 M86 10 L95 8" stroke="#5b3a26" stroke-width="2" fill="none" stroke-linecap="round" />
-    </svg>
-   </div>
-   <div class="chamois">
-    <svg viewBox="0 0 100 90" style="width:60px;height:auto;display:block" aria-hidden="true">
-     <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#5b3a26" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#5b3a26" /> <polygon points="68,46 76,22 86,22 80,50" fill="#5b3a26" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#5b3a26" transform="rotate(-20 86 20)" /> <circle cx="89" cy="19" r="1.3" fill="#2a1d14" /> <polygon points="23,44 17,40 22,52" fill="#5b3a26" /> <path d="M82 17 Q78 6 86 4" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round" /><path d="M88 16 Q87 6 93 4" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round" />
-    </svg>
-   </div>
-   <div class="ibex">
-    <svg viewBox="0 0 100 90" style="width:70px;height:auto;display:block" aria-hidden="true">
-     <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#8a7a6a" /> <polygon points="68,46 76,22 86,22 80,50" fill="#8a7a6a" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#8a7a6a" transform="rotate(-20 86 20)" /> <circle cx="89" cy="19" r="1.3" fill="#2a1d14" /> <polygon points="23,44 17,40 22,52" fill="#8a7a6a" /> <path d="M82 18 Q96 14 90 -2 Q78 2 80 16" stroke="#3b3128" stroke-width="3" fill="none" stroke-linecap="round" />
-    </svg>
-   </div>
+  <!-- Dieren uit Grächen: steenbok, gems, hert, Eringer koe, zwartneusschapen en marmot -->
+  <div class="animal ibex" aria-hidden="true">
+   <svg viewBox="0 0 100 90">
+    <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#8a7a6a" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#8a7a6a" /> <polygon points="68,46 76,22 86,22 80,50" fill="#8a7a6a" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#8a7a6a" transform="rotate(-20 86 20)" /> <circle class="blink" style="--delay:-4s" cx="88" cy="19" r="1.5" fill="#1a110b" /> <ellipse class="ear" style="--delay:-4s" cx="76" cy="18" rx="5.5" ry="2.6" fill="#73655a" /> <polygon points="23,44 17,40 22,52" fill="#8a7a6a" /> <path d="M82 18 Q96 14 90 -2 Q78 2 80 16" stroke="#3b3128" stroke-width="3" fill="none" stroke-linecap="round" />
+   </svg>
+  </div>
+  <div class="animal chamois" aria-hidden="true">
+   <svg viewBox="0 0 100 90">
+    <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#5b3a26" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#5b3a26" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#5b3a26" /> <polygon points="68,46 76,22 86,22 80,50" fill="#5b3a26" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#5b3a26" transform="rotate(-20 86 20)" /> <circle class="blink" style="--delay:-2.5s" cx="88" cy="19" r="1.5" fill="#1a110b" /> <ellipse class="ear" style="--delay:-2.5s" cx="76" cy="18" rx="5.5" ry="2.6" fill="#47291a" /> <polygon points="23,44 17,40 22,52" fill="#5b3a26" /> <path d="M82 17 Q78 6 86 4" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round" /><path d="M88 16 Q87 6 93 4" stroke="#2a1d14" stroke-width="2.5" fill="none" stroke-linecap="round" />
+   </svg>
+  </div>
+  <div class="animal deer" aria-hidden="true">
+   <svg viewBox="0 0 100 90">
+    <ellipse cx="50" cy="88" rx="40" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="32" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="42" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="58" y="58" width="5" height="24" rx="2" fill="#a86b3c" /><rect x="67" y="58" width="5" height="24" rx="2" fill="#a86b3c" /> <ellipse cx="50" cy="50" rx="27" ry="14" fill="#a86b3c" /> <polygon points="68,46 76,22 86,22 80,50" fill="#a86b3c" /> <ellipse cx="86" cy="20" rx="7" ry="5" fill="#a86b3c" transform="rotate(-20 86 20)" /> <circle class="blink" style="--delay:-1s" cx="88" cy="19" r="1.5" fill="#1a110b" /> <ellipse class="ear" style="--delay:-1s" cx="76" cy="18" rx="5.5" ry="2.6" fill="#8a5530" /> <polygon points="23,44 17,40 22,52" fill="#a86b3c" /> <path d="M84 16 L80 4 M82 10 L76 6 M84 16 L90 6 M86 10 L95 8" stroke="#5b3a26" stroke-width="2" fill="none" stroke-linecap="round" />
+   </svg>
+  </div>
+  <div class="animal cow" aria-hidden="true">
+   <svg viewBox="0 0 124 90">
+    <ellipse cx="58" cy="87" rx="46" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <path d="M19 38 Q9 50 13 64" stroke="#3b2116" stroke-width="3" fill="none" stroke-linecap="round" /><ellipse cx="13" cy="67" rx="3" ry="5" fill="#1a110b" /> <rect x="24" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="24" y="80" width="9" height="5" rx="1" fill="#1a110b" /><rect x="36" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="36" y="80" width="9" height="5" rx="1" fill="#1a110b" /><rect x="68" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="68" y="80" width="9" height="5" rx="1" fill="#1a110b" /><rect x="80" y="54" width="9" height="30" rx="2" fill="#3b2116" /><rect x="80" y="80" width="9" height="5" rx="1" fill="#1a110b" />
+    <ellipse cx="53" cy="45" rx="36" ry="18" fill="#5a3321" /> <ellipse cx="79" cy="42" rx="18" ry="19" fill="#5a3321" /> <text x="48" y="51" text-anchor="middle" font-family="League Spartan, Arial, sans-serif" font-weight="800" font-size="17" fill="#f6f1e7" fill-opacity="0.85">21</text>
+    <g class="head">
+     <path d="M99 22 Q94 12 101 6 M108 22 Q116 14 112 5" stroke="#f0e2c4" stroke-width="4" fill="none" stroke-linecap="round" /> <ellipse class="ear" style="--delay:-3s" cx="92" cy="28" rx="7" ry="3.4" fill="#3b2116" /> <ellipse cx="104" cy="33" rx="11" ry="14" fill="#5a3321" transform="rotate(-18 104 33)" /> <ellipse class="jaw" cx="110" cy="43" rx="8" ry="6" fill="#b08a6e" /> <circle cx="113" cy="42" r="1.2" fill="#2a1d14" /> <circle class="blink" style="--delay:-2s" cx="105" cy="29" r="2" fill="#f6f1e7" />
+     <path d="M82 52 Q91 60 100 48" stroke="#c93a2e" stroke-width="5" fill="none" stroke-linecap="round" />
+     <g class="bell"><circle cx="91" cy="74" r="3" fill="#9a7434" /><path d="M86 57 H96 L101 73 H81 Z" fill="#e8c27a" stroke="#9a7434" stroke-width="1" stroke-linejoin="round" /></g>
+    </g>
+   </svg>
+  </div>
+  <div class="animal sheep" aria-hidden="true">
+   <svg viewBox="0 0 100 90" style="transform:scaleX(-1)">
+    <ellipse cx="50" cy="87" rx="36" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="27" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="27" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="27" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="38" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="38" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="38" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="56" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="56" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="56" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="66" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="66" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="66" y="80" width="7" height="5" rx="1" fill="#1d1a1a" />
+    <g fill="#f6f1e7"><circle cx="17" cy="48" r="6" /><circle cx="29" cy="44" r="14" /><circle cx="44" cy="37" r="15" /><circle cx="59" cy="39" r="15" /><circle cx="69" cy="48" r="12" /><circle cx="33" cy="54" r="13" /><circle cx="50" cy="55" r="14" /><circle cx="63" cy="56" r="11" /></g> <path d="M26 42 q5 -6 9 0 M42 34 q5 -6 9 0 M38 52 q5 -6 9 0 M56 46 q5 -6 9 0" stroke="#d3c8b3" stroke-width="2" fill="none" stroke-linecap="round" />
+    <g class="head">
+     <ellipse class="jaw" cx="90" cy="50" rx="5.5" ry="4" fill="#1d1a1a" /> <ellipse cx="84" cy="40" rx="9" ry="13" fill="#1d1a1a" transform="rotate(-24 84 40)" /> <ellipse class="ear" style="--delay:-1.4s" cx="70" cy="40" rx="7" ry="3" fill="#1d1a1a" /> <g fill="#f6f1e7"><circle cx="73" cy="30" r="6" /><circle cx="80" cy="26" r="7" /><circle cx="87" cy="29" r="5" /></g> <path d="M76 32 q-9 0 -8 7 q2 6 8 3" stroke="#cdb58a" stroke-width="3.6" fill="none" stroke-linecap="round" /> <circle class="blink" style="--delay:-1.4s" cx="86" cy="38" r="2" fill="#f6f1e7" />
+     <path class="breath" style="animation-delay:-1.4s" d="M98 46 q4 -3 3 -7" />
+    </g>
+   </svg>
+  </div>
+  <div class="animal sheep two" aria-hidden="true">
+   <svg viewBox="0 0 100 90">
+    <ellipse cx="50" cy="87" rx="36" ry="3" fill="#0b1f17" fill-opacity="0.35" /> <rect x="27" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="27" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="27" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="38" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="38" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="38" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="56" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="56" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="56" y="80" width="7" height="5" rx="1" fill="#1d1a1a" /><rect x="66" y="56" width="7" height="28" rx="2" fill="#e9e1d1" /><rect x="66" y="66" width="7" height="6" fill="#1d1a1a" /><rect x="66" y="80" width="7" height="5" rx="1" fill="#1d1a1a" />
+    <g fill="#f6f1e7"><circle cx="17" cy="48" r="6" /><circle cx="29" cy="44" r="14" /><circle cx="44" cy="37" r="15" /><circle cx="59" cy="39" r="15" /><circle cx="69" cy="48" r="12" /><circle cx="33" cy="54" r="13" /><circle cx="50" cy="55" r="14" /><circle cx="63" cy="56" r="11" /></g> <path d="M26 42 q5 -6 9 0 M42 34 q5 -6 9 0 M38 52 q5 -6 9 0 M56 46 q5 -6 9 0" stroke="#d3c8b3" stroke-width="2" fill="none" stroke-linecap="round" />
+    <g class="head">
+     <ellipse class="jaw" cx="90" cy="50" rx="5.5" ry="4" fill="#1d1a1a" /> <ellipse cx="84" cy="40" rx="9" ry="13" fill="#1d1a1a" transform="rotate(-24 84 40)" /> <ellipse class="ear" style="--delay:-3s" cx="70" cy="40" rx="7" ry="3" fill="#1d1a1a" /> <g fill="#f6f1e7"><circle cx="73" cy="30" r="6" /><circle cx="80" cy="26" r="7" /><circle cx="87" cy="29" r="5" /></g> <path d="M76 32 q-9 0 -8 7 q2 6 8 3" stroke="#cdb58a" stroke-width="3.6" fill="none" stroke-linecap="round" /> <circle class="blink" style="--delay:-3s" cx="86" cy="38" r="2" fill="#f6f1e7" />
+     <path class="breath" style="animation-delay:-3s" d="M98 46 q4 -3 3 -7" />
+    </g>
+   </svg>
+  </div>
+  <div class="animal marmot" aria-hidden="true">
+   <svg viewBox="0 0 100 86">
+    <clipPath id="holletje"><path d="M0 -30 H100 V66 H73 A23 7 0 0 1 27 66 H0 Z" /></clipPath>
+    <ellipse cx="50" cy="74" rx="48" ry="12" fill="#e4ebe2" /> <ellipse cx="50" cy="66" rx="23" ry="7" fill="#0f241c" />
+    <g clip-path="url(#holletje)"><g class="body">
+     <ellipse cx="50" cy="60" rx="17" ry="26" fill="#a5774b" /> <ellipse cx="50" cy="62" rx="10" ry="20" fill="#d8b384" /> <circle cx="38" cy="21" r="4" fill="#7d5633" /><circle cx="62" cy="21" r="4" fill="#7d5633" /> <circle cx="50" cy="30" r="14" fill="#a5774b" /> <ellipse cx="50" cy="36" rx="8" ry="6" fill="#d8b384" /> <ellipse cx="50" cy="33" rx="2.6" ry="1.8" fill="#2a1d14" /> <rect x="48" y="38" width="4" height="4" rx="0.8" fill="#f6f1e7" />
+     <path class="shut" d="M41 28 q3 3 6 0 M53 28 q3 3 6 0" stroke="#2a1d14" stroke-width="1.8" fill="none" stroke-linecap="round" /> <g class="open" fill="#2a1d14"><circle cx="44" cy="28" r="2.2" /><circle cx="56" cy="28" r="2.2" /></g>
+     <ellipse cx="39" cy="50" rx="3.6" ry="6" fill="#7d5633" transform="rotate(-25 39 50)" /><ellipse cx="61" cy="50" rx="3.6" ry="6" fill="#7d5633" transform="rotate(25 61 50)" />
+     <path d="M37 20 Q45 2 62 6 Q74 9 75 22 Q68 13 62 20 Z" fill="#c93a2e" /><path d="M37 20.5 Q50 14 63 20.5" stroke="#f6f1e7" stroke-width="5" fill="none" stroke-linecap="round" /><circle cx="75" cy="24" r="4" fill="#f6f1e7" />
+    </g></g>
+    <g class="zzz"><text x="70" y="36">z</text><text x="70" y="36">z</text><text x="70" y="36">z</text></g>
+   </svg>
   </div>
   <!-- Chalet Denos en kampvuur -->
   <div class="chalet" aria-hidden="true">
@@ -694,36 +846,62 @@
     (function buildPistes() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const COLORS = ['#c93a2e', '#e8c27a', '#8fcbe0', '#ff8a7a', '#f6f1e7', '#7fb88f'];
-      const skierSVG = c => `<svg viewBox="0 0 60 70"><ellipse cx="30" cy="67" rx="20" ry="3" fill="#0b1f17" fill-opacity="0.35"/><line x1="6" y1="64" x2="50" y2="50" stroke="#e8c27a" stroke-width="3" stroke-linecap="round"/><line x1="14" y1="68" x2="58" y2="54" stroke="#e8c27a" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="34" x2="46" y2="58" stroke="#f6f1e7" stroke-width="2"/><line x1="26" y1="26" x2="10" y2="46" stroke="#f6f1e7" stroke-width="2" stroke-linecap="round"/><line x1="34" y1="30" x2="54" y2="40" stroke="#f6f1e7" stroke-width="2" stroke-linecap="round"/><path d="M24 24 L36 26 L44 40 L34 36 Z" fill="${c}"/><circle cx="30" cy="16" r="7" fill="#f6f1e7"/><path d="M23 14 Q30 6 37 14 Q30 11 23 14Z" fill="${c}"/></svg>`;
-      const endY = document.body.scrollHeight + 90;
-      // Elke skiër heeft een eigen baan; binnen een baan houden ze vaste afstand, zodat niemand door een ander heen gaat
-      function addSkier(container, laneX, duration, delay) {
+      const HATS = ['#f6f1e7', '#e8c27a', '#c93a2e', '#8fcbe0'];
+      const SKIN = ['#f3cfae', '#d9a066', '#8d5a3b'];
+      const pick = list => list[Math.floor(Math.random() * list.length)];
+      const line = (d, color, width) => `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const PANTS = '#243447', BOOTS = '#15201c';
+
+      function riderSVG(jacket) {
+        const hat = pick(HATS.filter(c => c !== jacket)), scarf = jacket === '#c93a2e' ? '#e8c27a' : '#c93a2e';
+        const head = `<g class="scarf">${line('M31 21 Q22 17 14 21 Q11 23 8 20', scarf, 3.5)}</g><circle cx="37" cy="14" r="7" fill="${pick(SKIN)}"/><path d="M30 13 Q30 5 38 5.5 Q44 6.5 44 11 Z" fill="${hat}"/><circle cx="33" cy="5" r="2.6" fill="${hat}"/><rect x="36" y="11" width="9" height="5" rx="2.4" fill="#15201c"/><rect x="39" y="12" width="5" height="3" rx="1.5" fill="#8fcbe0"/>${line('M30 21 L38 22', scarf, 4)}`;
+        const torso = line('M25 36 L33 25', jacket, 13);
+        // Een op de vier is snowboarder
+        const body = Math.random() < 0.25
+          ? line('M5 49 Q8 53 12 54 L46 64 Q51 65 54 62', pick(HATS), 4.5) + line('M25 38 L19 46 L18 53', PANTS, 7) + line('M27 38 L37 48 L37 58', PANTS, 7)
+            + line('M30 27 L20 30 L12 27', jacket, 5) + torso + line('M33 27 L43 31 L50 27', jacket, 5) + '<circle cx="11" cy="26.5" r="3" fill="#f6f1e7"/><circle cx="51" cy="26.5" r="3" fill="#f6f1e7"/>'
+          : line('M13 50 L48 61 Q53 62.5 55 58', '#c79a4b', 2.6) + line('M27 38 L38 45 L33 55', PANTS, 7) + line('M32 56 L36 57.5', BOOTS, 5)
+            + line('M7 53 L42 64 Q47 65.5 49 61', '#e8c27a', 2.8) + line('M25 38 L34 47 L26 57', PANTS, 7) + line('M25 58 L30 59.5', BOOTS, 5)
+            + torso + line('M47 28 L20 45', '#f6f1e7', 1.6) + line('M21 41 L24 46', '#f6f1e7', 1.6) + line('M33 27 L38 34 L46 30', jacket, 5) + '<circle cx="46.5" cy="29.5" r="3" fill="#f6f1e7"/>';
+        return `<svg viewBox="0 0 60 70"><ellipse cx="29" cy="64" rx="22" ry="3" fill="#0b1f17" fill-opacity="0.25"/><g class="spray" fill="#f6f1e7"><circle cx="6" cy="52" r="3.4"/><circle cx="0" cy="47" r="2.6"/><circle cx="8" cy="45" r="2"/><circle cx="-5" cy="53" r="2.2"/><circle cx="-7" cy="43" r="1.5"/><circle cx="13" cy="59" r="2.6"/><circle cx="2" cy="59" r="1.8"/></g>${body}${head}</svg>`;
+      }
+
+      const H = document.body.scrollHeight;
+      const edgeX = y => 300 - 74 * (y / H);
+      const WAVE = 250; // pixels per twee bochten
+      const turn = y => 2 * Math.PI * y / WAVE;
+      // Alle banen slingeren gelijk op en versmallen mee met de piste, dus niemand kruist een ander
+      const trackX = (lane, y, mirrored) => {
+        const x = 44 + (lane + 0.15 * Math.sin(turn(y))) * (edgeX(y) - 104);
+        return mirrored ? 240 - x : x;
+      };
+
+      function addTrack(container, lane, mirrored) {
+        let d = '';
+        for (let y = -80; y <= H; y += 12) d += `${d ? 'L' : 'M'}${(trackX(lane, y, mirrored) + 29).toFixed(1)} ${y + 60}`;
+        container.insertAdjacentHTML('beforeend', `<svg class="track" viewBox="0 0 300 ${H}"><path d="${d}"/><path d="${d}" transform="translate(6 0)"/></svg>`);
+      }
+
+      function addSkier(container, lane, mirrored, duration, delay) {
         const el = document.createElement('div');
         el.className = 'run-skier';
-        el.innerHTML = skierSVG(COLORS[Math.floor(Math.random() * COLORS.length)]);
+        el.innerHTML = riderSVG(pick(COLORS));
         container.appendChild(el);
-        const total = endY + 90;
-        const kf = [];
-        let y = -90, side = 0;
-        const step = () => 260 + Math.random() * 180;
-        const pts = [{ y: -90, x: laneX }];
-        while (y < endY) {
-          y = Math.min(y + step(), endY);
-          side = 1 - side;
-          pts.push({ y, x: laneX + (side ? 1 : -1) * (6 + Math.random() * 10) });
+        const spray = el.querySelector('.spray');
+        const ride = [], snow = [];
+        const from = -90, to = H + 30, steps = Math.ceil((to - from) / (WAVE / 16));
+        for (let k = 0; k <= steps; k++) {
+          const offset = k / steps, y = from + offset * (to - from);
+          // sideways: 1 = dwars over de piste, 0 = recht naar beneden, midden in de bocht
+          const sideways = Math.cos(turn(y)) * (mirrored ? -1 : 1);
+          const facing = Math.max(-1, Math.min(1, sideways * 3));
+          const lean = Math.sign(sideways) * (1 - Math.abs(sideways)) * 18;
+          ride.push({ transform: `translate(${trackX(lane, y, mirrored)}px, ${y}px) rotate(${lean}deg) scaleX(${facing})`, offset });
+          snow.push({ opacity: Math.max(0, 1 - Math.abs(sideways) * 1.3), offset });
         }
-        for (let k = 0; k < pts.length; k++) {
-          const next = pts[Math.min(k + 1, pts.length - 1)].x;
-          const prev = pts[Math.max(k - 1, 0)].x;
-          const facing = next === pts[k].x ? (prev <= pts[k].x ? 1 : -1) : (next >= pts[k].x ? 1 : -1);
-          kf.push({
-            transform: `translate(${pts[k].x}px, ${pts[k].y + 90}px) scaleX(${facing})`,
-            offset: (pts[k].y + 90) / total
-          });
-        }
-        el.__kf = kf;
-        el.__opts = { duration, delay, iterations: Infinity, easing: 'linear' };
-        el.animate(kf, el.__opts);
+        const timing = { duration, delay, iterations: Infinity };
+        el.animate(ride, timing);
+        spray.animate(snow, timing);
       }
 
       const TREE_COLORS = ['#2f6b52', '#3d7360', '#24553f', '#356f57'];
@@ -740,11 +918,9 @@
       const left = document.querySelector('.piste-l');
       const right = document.querySelector('.piste-r');
       // Paaltjes langs de randen: blauw voor de makkelijke, rood voor de steile stukken
-      const H = document.body.scrollHeight;
-      const edgeX = y => 300 - 74 * (y / 1446);
       for (let y = 120; y < H - 40; y += 170 + Math.random() * 60) {
         const color = Math.random() < 0.6 ? '#8fcbe0' : '#ff8a7a';
-        const xl = edgeX(y * 1446 / H);
+        const xl = edgeX(y);
         [[left, xl], [right, 300 - xl]].forEach(([c, x]) => {
           const pole = document.createElement('span');
           pole.style.cssText = `position:absolute;left:${x - 4}px;top:${y}px;width:8px;height:8px;border-radius:50%;background:${color};box-shadow:0 0 0 2px rgba(11,31,23,0.35)`;
@@ -752,15 +928,14 @@
         });
       }
       for (let i = 0; i < 44; i++) { addTree(left, 'left'); addTree(right, 'right'); }
-      // Drie banen per piste, vijf skiërs per baan, op gelijke afstand achter elkaar
-      const LANES = [25, 85, 145, 205];
+      // Drie banen per piste, vier skiërs per baan, op gelijke afstand achter elkaar
       [left, right].forEach(container => {
-        LANES.forEach(laneX => {
-          const duration = 12000 + Math.random() * 9000;
-          for (let j = 0; j < 4; j++) {
-            const jitter = (Math.random() - 0.5) * duration / 10;
-            addSkier(container, laneX + (Math.random() - 0.5) * 14, duration, -(j * duration / 4) + jitter);
-          }
+        const mirrored = container === right;
+        [0.15, 0.5, 0.85].forEach(lane => {
+          addTrack(container, lane, mirrored);
+          const duration = 14000 + Math.random() * 8000;
+          const start = Math.random() * duration;
+          for (let j = 0; j < 4; j++) addSkier(container, lane, mirrored, duration, -start - j * duration / 4);
         });
       });
     })();
@@ -818,44 +993,115 @@
       });
     }
 
-    // Bij nee: skiërs vallen even om en sneeuw glijdt de piste af
-    function tumbleAndSlide() {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      document.querySelectorAll('.run-skier').forEach((el, i) => {
-        const base = getComputedStyle(el).transform;
-        const b = base === 'none' ? 'translate(0px, 0px)' : base;
-        el.getAnimations().forEach(a => a.cancel());
-        const dir = i % 2 ? 1 : -1;
-        el.animate([
-          { transform: b, opacity: 1 },
-          { transform: `${b} rotate(${dir * 40}deg)`, opacity: 1, offset: 0.35 },
-          { transform: `${b} rotate(${dir * 90}deg) translateY(30px)`, opacity: 0.6, offset: 0.7 },
-          { transform: `${b} rotate(${dir * 90}deg) translateY(120px)`, opacity: 0 }
-        ], { duration: 1600, delay: Math.random() * 500, easing: 'ease-in', fill: 'forwards' });
-        setTimeout(() => {
-          el.getAnimations().forEach(a => a.cancel());
-          if (el.__kf) el.animate(el.__kf, el.__opts);
-        }, 3200);
-      });
-      const H = document.body.scrollHeight, W = innerWidth;
-      for (let i = 0; i < 46; i++) {
-        const size = 90 + Math.random() * 120;
-        const puff = document.createElement('span');
-        puff.className = 'cloud';
-        puff.style.width = puff.style.height = size + 'px';
-        document.body.appendChild(puff);
-        const onLeft = Math.random() < 0.5;
-        const x = onLeft ? Math.random() * 240 - size / 2 : W - 240 + Math.random() * 200 - size / 2;
-        const sway = (Math.random() - 0.5) * 90;
-        const dur = 4200 + Math.random() * 2200;
-        puff.animate([
-          { transform: `translate(${x}px, ${-size}px) scale(0.6)`, opacity: 0 },
-          { transform: `translate(${x + sway}px, ${H * 0.3}px) scale(1)`, opacity: 0.75, offset: 0.3 },
-          { transform: `translate(${x - sway}px, ${H * 0.75}px) scale(1.25)`, opacity: 0.6, offset: 0.75 },
-          { transform: `translate(${x}px, ${H + size}px) scale(1.4)`, opacity: 0 }
-        ], { duration: dur, delay: Math.random() * 1000, easing: 'ease-in-out', fill: 'forwards' })
-          .onfinish = () => puff.remove();
+    // Bij nee: een lawine rolt over de piste; skiërs vallen, krabbelen op en skiën verder waar ze waren
+    const FRONT = 2200, DOWN = 3600; // ms: tijd dat het front door beeld rolt, tijd dat een skiër stilstaat
+
+    function avalanche(slope) {
+      const snow = document.createElement('div');
+      snow.className = 'avalanche';
+      slope.appendChild(snow);
+      const top = scrollY, reach = innerHeight;
+      const rolls = [];
+      const puff = (x, size, lag, duration) => {
+        const ball = document.createElement('span');
+        ball.style.width = ball.style.height = size + 'px';
+        snow.appendChild(ball);
+        const sway = (Math.random() - 0.5) * 50;
+        const at = (dx, y, scale, opacity) => ({ transform: `translate(${x - size / 2 + dx}px, ${top + y - size / 2}px) scale(${scale})`, opacity });
+        rolls.push(ball.animate([
+          at(0, -100, 0.7, 1), at(sway, reach * 0.5, 1, 1), at(-sway / 2, reach + 110, 1.25, 1)
+        ], { duration, delay: lag }).finished);
+      };
+      // Dicht front over de hele breedte, daarachter steeds lossere sneeuwballen
+      for (let x = 0; x <= 300; x += 25) puff(x, 70 + Math.random() * 40, Math.random() * 120, FRONT);
+      for (let i = 0; i < 34; i++) {
+        const late = Math.random();
+        puff(Math.random() * 300, 62 - late * 48, 100 + late * 900, FRONT + late * 500);
       }
+      Promise.all(rolls).then(() => snow.remove());
+    }
+
+    function wipeOut(el, delay) {
+      setTimeout(() => {
+        const rides = el.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation));
+        rides.forEach(a => a.pause());
+        // Niet plat in een bocht blijven staan: schuif stiekem door tot de skiër opzij kijkt
+        for (let i = 0; i < 10 && Math.abs(new DOMMatrix(getComputedStyle(el).transform).a) < 0.6; i++) rides.forEach(a => a.currentTime += 40);
+        const pile = document.createElement('span');
+        pile.className = 'pile';
+        el.appendChild(pile);
+        pile.animate([
+          { opacity: 0, transform: 'scale(0.3)' }, { opacity: 1, transform: 'scale(1)', offset: 0.18 },
+          { opacity: 1, transform: 'scale(1)', offset: 0.7 }, { opacity: 0, transform: 'scale(1.3, 0.2)', offset: 0.86 }, { opacity: 0 }
+        ], { duration: DOWN });
+        const pose = (y, turn, offset) => ({ transform: `translateY(${y}px) rotate(${turn}deg)`, offset });
+        el.querySelector('svg').animate([
+          pose(0, 0, 0), pose(-26, 190, 0.1), pose(12, 285, 0.18), pose(12, 278, 0.34), pose(12, 290, 0.46), pose(12, 280, 0.62),
+          pose(-8, 350, 0.76), pose(0, 360, 0.82), pose(0, 350, 0.87), pose(0, 370, 0.92), pose(0, 355, 0.96), pose(0, 360, 1)
+        ], { duration: DOWN, easing: 'ease-in-out' });
+        setTimeout(() => { pile.remove(); rides.forEach(a => a.play()); }, DOWN);
+      }, delay);
+    }
+
+    let sliding = false;
+    function decline() {
+      if (reduceMotion || sliding) return;
+      sliding = true;
+      document.querySelectorAll('.piste-l, .piste-r').forEach(avalanche);
+      // Ook skiërs buiten beeld staan even lang stil, zodat iedereen op afstand blijft
+      document.querySelectorAll('.run-skier').forEach(el => {
+        const seen = Math.max(0, Math.min(1, (el.getBoundingClientRect().top + 100) / (innerHeight + 200)));
+        wipeOut(el, seen * FRONT);
+      });
+      flyBird('Tot de volgende keer!');
+      setTimeout(() => { sliding = false; }, FRONT + DOWN + 200);
+    }
+
+    // De dieren vieren mee bij "Jaa" en balen bij "Nee"
+    function setMood(mood) {
+      document.body.classList.toggle('party', mood === 'party');
+      document.body.classList.toggle('sad', mood === 'sad');
+    }
+
+    // Sneeuwvogel vliegt door het beeld: een ererondje, of één keer langs met een spandoek
+    function flyBird(text) {
+      if (reduceMotion) return;
+      const lap = document.createElement('div');
+      lap.className = 'lap';
+      lap.setAttribute('aria-hidden', 'true');
+      const banner = text ? `<g class="banner"><path d="M18 -15 L36 -24 M18 -15 L36 -6" stroke="#f6f1e7" stroke-width="1"/><path d="M36 -27 H166 L159 -15 L166 -3 H36 Z" fill="#c93a2e" stroke="#f6f1e7" stroke-width="1"/><text x="97" y="-11" text-anchor="middle" font-family="League Spartan, Arial, sans-serif" font-weight="600" font-size="11.5" fill="#f6f1e7">${text}</text></g>` : '';
+      lap.innerHTML = `<svg viewBox="-30 -42 60 50">${banner}${document.querySelector('.bird').outerHTML}</svg>`;
+      document.body.appendChild(lap);
+      const W = innerWidth, H = innerHeight;
+      const at = (x, y, dir) => ({ transform: `translate(${x}px, ${H * y}px) scaleX(${dir})`, easing: 'ease-in-out' });
+      const glide = (x, y) => ({ transform: `translate(${x}px, ${H * y}px)` });
+      lap.animate(text ? [
+        glide(W, 0.2), glide(W * 0.66, 0.13), glide(W * 0.33, 0.2), glide(0, 0.13), glide(-300, 0.18)
+      ] : [
+        at(W, 0.3, 1), at(W * 0.6, 0.14, 1), at(W * 0.2, 0.3, 1), at(-90, 0.18, 1),
+        at(-90, 0.5, -1), at(W * 0.35, 0.38, -1), at(W * 0.7, 0.52, -1), at(W, 0.3, -1)
+      ], { duration: text ? 8000 : 7000 }).onfinish = () => lap.remove();
+    }
+
+    // Echte Zwitserse koeienbel, CC0: freesound.org/people/Sadiquecat/sounds/801793 en 801799
+    // Al bij het openen geladen, zodat de bel meteen klinkt bij de klik
+    const bell = fetch('koebel.mp3').then(res => res.arrayBuffer())
+      .then(data => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data)).catch(console.error);
+    let audio;
+    async function ringBell() {
+      // Geluid mag alleen starten vanuit de klik zelf, dus vóór de eerste await
+      audio ??= new AudioContext();
+      audio.resume();
+      const buffer = await bell;
+      if (!buffer) return;
+      const cow = document.querySelector('.cow');
+      const source = audio.createBufferSource(), volume = audio.createGain();
+      volume.gain.value = 0.6;
+      source.buffer = buffer;
+      source.connect(volume).connect(audio.destination);
+      source.onended = () => cow.classList.remove('ringing');
+      cow.classList.add('ringing');
+      source.start();
     }
 
     // De /exec-URL van het Apps Script bij de Google Sheet (zie google-sheet.gs)
@@ -876,21 +1122,31 @@
         });
         if (!(await res.json()).ok) throw new Error('niet opgeslagen');
         thanks.textContent = message;
-        celebrate();
       } catch (err) {
         console.error(err);
         thanks.textContent = 'Oeps, je antwoord is niet verstuurd. Probeer het nog eens of stuur ons een berichtje.';
+        return;
       } finally {
         buttons.forEach(b => b.disabled = false);
       }
+      celebrate();
     }
 
     document.getElementById('yes').addEventListener('click', () => {
       const n = parseInt(document.getElementById('count').value, 10);
-      reply('ja', n === 1 ? 'Super, we zien je graag met 1 persoon!' : `Super, we zien jullie graag met ${n} personen!`, snowBlast);
+      reply('ja', n === 1 ? 'Super, we zien je graag met 1 persoon!' : `Super, we zien jullie graag met ${n} personen!`, () => {
+        setMood('party');
+        snowBlast();
+        flyBird();
+      });
+      // De bel wacht niet op Google; het bedankje en de sneeuw wel
+      if (nameInput.value) ringBell();
     });
     document.getElementById('no').addEventListener('click', () => {
-      reply('nee', 'Jammer, bedankt voor het laten weten.', tumbleAndSlide);
+      reply('nee', 'Jammer, bedankt voor het laten weten.', () => {
+        setMood('sad');
+        decline();
+      });
     });
   </script>
  </body>
