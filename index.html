@@ -263,7 +263,7 @@
   }
   .rsvp { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .count-row { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--mist); }
-  .count-row select {
+  .count-row select, .count-row input {
     font-family: "DM Sans", system-ui, sans-serif;
     font-size: 16px;
     padding: 8px 12px;
@@ -272,6 +272,8 @@
     border: 1px solid var(--gold);
     border-radius: 0;
   }
+  .count-row input { width: 200px; min-width: 0; }
+  button:disabled { opacity: 0.6; cursor: wait; }
   .rsvp-label { font-size: 15px; color: var(--mist); margin: 0; }
   .buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   button {
@@ -607,6 +609,7 @@
     </dl>
     <div class="rsvp">
      <p class="rsvp-label">Laat even weten of je erbij bent</p>
+     <label class="count-row">Wat is je naam? <input id="name" type="text" autocomplete="name" maxlength="100" required></label>
      <label class="count-row">Met hoeveel personen kom je? <select id="count" aria-label="Aantal personen"> <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option> <option value="4">4</option><option value="5">5</option><option value="6">6</option> </select> </label>
      <div class="buttons">
       <button class="primary" id="yes" type="button">Jaa 🥂</button> <button id="no" type="button">Helaas kan ik niet 🥺</button>
@@ -855,14 +858,39 @@
       }
     }
 
+    // De /exec-URL van het Apps Script bij de Google Sheet (zie google-sheet.gs)
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwiPw5MIz-lCBU3oA-0ZQgpHcSCs409XEF4ORlPCfCKxxg5sYpEtPK86WU3iR4L81ZE/exec';
+    const nameInput = document.getElementById('name');
+    const buttons = document.querySelectorAll('.buttons button');
+
+    // Pas bedanken als het antwoord echt in de Sheet staat
+    async function reply(coming, message, celebrate) {
+      nameInput.value = nameInput.value.trim();
+      if (!nameInput.reportValidity()) return;
+      buttons.forEach(b => b.disabled = true);
+      thanks.textContent = 'Even geduld…';
+      try {
+        const res = await fetch(SHEET_URL, {
+          method: 'POST',
+          body: new URLSearchParams({ name: nameInput.value, coming, count: document.getElementById('count').value })
+        });
+        if (!(await res.json()).ok) throw new Error('niet opgeslagen');
+        thanks.textContent = message;
+        celebrate();
+      } catch (err) {
+        console.error(err);
+        thanks.textContent = 'Oeps, je antwoord is niet verstuurd. Probeer het nog eens of stuur ons een berichtje.';
+      } finally {
+        buttons.forEach(b => b.disabled = false);
+      }
+    }
+
     document.getElementById('yes').addEventListener('click', () => {
       const n = parseInt(document.getElementById('count').value, 10);
-      thanks.textContent = n === 1 ? 'Super, we zien je graag met 1 persoon!' : `Super, we zien jullie graag met ${n} personen!`;
-      snowBlast();
+      reply('ja', n === 1 ? 'Super, we zien je graag met 1 persoon!' : `Super, we zien jullie graag met ${n} personen!`, snowBlast);
     });
     document.getElementById('no').addEventListener('click', () => {
-      thanks.textContent = 'Jammer, bedankt voor het laten weten.';
-      tumbleAndSlide();
+      reply('nee', 'Jammer, bedankt voor het laten weten.', tumbleAndSlide);
     });
   </script>
  </body>
